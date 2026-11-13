@@ -4,9 +4,13 @@ import { Employee } from '../entity/employee.entity';
 import {EmployeeRepository} from '../repository/employee.repository'
 import {EmployeeService} from '../service/employee.service'
 import {EmployeeController} from '../controller/employee.controller'
+import {JobRoleRepository} from '../repository/job-role.repository'
+import { JobRole } from '../entity/job-role.entity';
+import { JobRoleModule, } from '../module/job-role.module';
+import { EmployeeJobRoleModule } from './employee-job-role.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Employee])],
+  imports: [TypeOrmModule.forFeature([Employee]),JobRoleModule,EmployeeJobRoleModule],
   exports: [TypeOrmModule],
   controllers: [EmployeeController],
   providers:[EmployeeRepository,EmployeeService]
