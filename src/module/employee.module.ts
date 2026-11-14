@@ -9,11 +9,12 @@ import { JobRole } from '../entity/job-role.entity';
 import { JobRoleModule, } from '../module/job-role.module';
 import { EmployeeJobRoleModule } from './employee-job-role.module';
 import { JwtUtil } from '../util/jwt.util';
+import {FirebaseAdminService} from '../firebase/firebase-admin.service'
 
 @Module({
   imports: [TypeOrmModule.forFeature([Employee]),JobRoleModule,EmployeeJobRoleModule],
   exports: [TypeOrmModule],
   controllers: [EmployeeController],
-  providers:[EmployeeRepository,EmployeeService,JwtUtil]
+  providers:[EmployeeRepository,EmployeeService,JwtUtil,FirebaseAdminService]
 })
 export class EmployeeModule {}

@@ -18,6 +18,7 @@ import { LoginResponse } from '../util/response/login.response';
 import { JwtUtil } from '../util/jwt.util';
 import { AuthenticationRequestDTO } from '../dto/authentication-request/crete-authentication.dto';
 import { UnauthorizedException } from '@nestjs/common';
+import { FirebaseAdminService } from '../firebase/firebase-admin.service';
 
 @Injectable()
 export class EmployeeService {
@@ -28,6 +29,7 @@ export class EmployeeService {
     private readonly jobRoleService: JobRoleService,
     private readonly employeeJobRoleService: EmployeeJobRoleService,
     private readonly jwttil: JwtUtil,
+    private readonly firebaseAdmin: FirebaseAdminService,
   ) {}
 
   async findEmployeeByEmail(email: string): Promise<boolean> {
@@ -131,7 +133,9 @@ export class EmployeeService {
       role: role.roleName,
     };
     return response;
-  }
+  };
+
+  
 
   async findUserByEmailForVerifyAccount(email: string): Promise<boolean> {
     const user = await this.employeeRepository.employeeFindByEmail(email);
@@ -160,4 +164,66 @@ export class EmployeeService {
     await this.employeeRepo.save(existingEmployeeByEmail);
     return 'Password changed successfully';
   }
+
+
+async googleAuth(idToken: string) {
+  // 1. Firebase token verify
+  let decoded;
+  try {
+    decoded = await this.firebaseAdmin.verifyIdToken(idToken);
+  } catch {
+    throw new UnauthorizedException('Invalid Google token');
+  }
+
+  const email = decoded.email;
+  if (!email) throw new UnauthorizedException('No email in token');
+
+  // 2. Employee innawada balanna, naththam hadanna
+  let employee = await this.employeeRepository.employeeFindByEmail(email);
+
+  if (!employee) {
+    const role = await this.jobRoleService.findJobRoleByRoleName(
+      RoleName.EMPLOYEE,
+    );
+    employee = await this.employeeRepo.save({
+      fullName: decoded.name ?? '',
+      email,
+      googleAccount: true,
+      employeeId: `EMP${Date.now()}`,
+      joinDate: new Date().toISOString().split('T')[0],
+      nic: `NIC${Date.now()}`,
+      address1: 'N/A',
+      empType: 'Permanent',
+      contact1: '0000000000',
+    });
+
+    const employeJobRoleDto: CreateEmployeeJobRoleDto = {
+      employeeId: employee.id,
+      jobRoleId: role.id,
+      startDate: new Date().toISOString(),
+    };
+    await this.employeeJobRoleService.createEmployeeJobRole(employeJobRoleDto);
+  }
+
+  // 3. Role eka (employee save wunata passe)
+  const jobRole = await this.employeeJobRoleService.findJobRoleByEmployeeId(employee.id);
+  const roleName = jobRole?.roleName ?? 'employee'; // role naththam default
+
+  // 4. Tokens
+  const accessToken = this.jwttil.generateAccessToken(
+    { employeeId: employee.email },
+    roleName,
+  );
+  const refreshToken = this.jwttil.generateRefreshToken(
+    { employeeId: employee.email },
+    roleName,
+  );
+
+  return {
+    token: accessToken,
+    refreshToken,
+    email: employee.email,
+    role: roleName,
+  };
+}
 }

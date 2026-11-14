@@ -16,6 +16,7 @@ import { EmployeeService } from '../service/employee.service';
 import { CreateEmployeeDto } from '../dto/employee/create-employee.dto';
 import { ResponseUtil } from '../util/response/response.util';
 import { AuthenticationRequestDTO } from '../dto/authentication-request/crete-authentication.dto';
+import { GoogleAuthDto } from '../dto/authentication-request/google-auth.dto';
 
 @Controller('employee')
 export class EmployeeController {
@@ -34,6 +35,7 @@ export class EmployeeController {
     const loginResponse = await this.employeeService.loginUser(dto);
     return new ResponseUtil(200, 'Success', loginResponse);
   }
+
 
   @Put('/:email/:new_passowrd/change-password')
   @HttpCode(HttpStatus.CREATED)
@@ -55,8 +57,15 @@ export class EmployeeController {
   @Get('/:email')
   @HttpCode(HttpStatus.OK)
   async findUserByEmailForVerifyAccount(@Param('email') email: string) {
-    const response =await this.employeeService.findUserByEmailForVerifyAccount(email);
+    const response =
+      await this.employeeService.findUserByEmailForVerifyAccount(email);
 
-    return new ResponseUtil(200, 'Success',response);
+    return new ResponseUtil(200, 'Success', response);
+  }
+
+  @Post('google-auth')   
+  async googleAuth(@Body() dto: GoogleAuthDto) {
+    const data = await this.employeeService.googleAuth(dto.idToken);
+    return { data };
   }
 }
