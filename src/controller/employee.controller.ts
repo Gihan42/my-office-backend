@@ -15,6 +15,7 @@ import {
 import { EmployeeService } from '../service/employee.service';
 import { CreateEmployeeDto } from '../dto/employee/create-employee.dto';
 import { ResponseUtil } from '../util/response/response.util';
+import { AuthenticationRequestDTO } from '../dto/authentication-request/crete-authentication.dto';
 
 
 @Controller('employee')
@@ -27,10 +28,7 @@ export class EmployeeController{
     @Post('/register')
     @HttpCode(HttpStatus.OK)
     async registerEmployee(@Body() dto:CreateEmployeeDto){
-      const defaultPassword = dto.email.split('@')[0];
-      if(dto.password===''||dto.password===null ){
-      dto.password=defaultPassword;     
-      }
+
       const empResponse= await this.employeeService.registereEmployee(dto);
        return new ResponseUtil(
         201,
@@ -38,4 +36,15 @@ export class EmployeeController{
         empResponse
        )
     };
+
+    @Post('/login')
+    @HttpCode(HttpStatus.OK)
+    async loginEmployee(@Body() dto:AuthenticationRequestDTO){
+      const loginResponse =await this.employeeService.loginUser(dto);
+       return new ResponseUtil(
+        201,
+        'Success',
+        loginResponse
+       )
+    }
 }

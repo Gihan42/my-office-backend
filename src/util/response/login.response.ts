@@ -4,6 +4,8 @@ export class LoginResponse {
   token?: string;
   @Expose({ name: 'refresh_token' })
   refreshToken?: string;
-  @Expose({ name: 'user_details' })
+  @Expose({ name: 'email' })
   email?: string;
+  @Expose({ name: 'role' })
+  role?: string;
 }

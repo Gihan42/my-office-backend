@@ -6,12 +6,15 @@ import { Employee } from '../entity/employee.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
-import { JobRoleRepository } from '../repository/job-role.repository';
-import { JobRole } from '../entity/job-role.entity';
 import { JobRoleService } from './jobRole.service';
 import { RoleName } from '../entity/enum/role.enum';
 import { EmployeeJobRoleService } from './employee-job-role.service';
 import { CreateEmployeeJobRoleDto } from '../dto/employee-job-role/create-employee-job-role.dto';
+import { LoginResponse } from '../util/response/login.response';
+import { JwtUtil } from '../util/jwt.util';
+import { AuthenticationRequestDTO } from '../dto/authentication-request/crete-authentication.dto';
+import { UnauthorizedException } from '@nestjs/common';
+
 @Injectable()
 export class EmployeeService {
   constructor(
@@ -19,15 +22,23 @@ export class EmployeeService {
     private readonly employeeRepo: Repository<Employee>,
     private readonly employeeRepository: EmployeeRepository,
     private readonly jobRoleService: JobRoleService,
-    private readonly employeeJobRole: EmployeeJobRoleService,
+    private readonly employeeJobRoleService: EmployeeJobRoleService,
+    private readonly jwttil: JwtUtil,
   ) {}
 
   async findEmployeeByEmail(email: string): Promise<boolean> {
-    const rows = await this.employeeRepository.employeeFindByEmail(email);
-    return rows.length > 0;
+    const employee = await this.employeeRepository.employeeFindByEmail(email);
+    return employee !== null;
   }
 
-  async registereEmployee(employeeDto: CreateEmployeeDto): Promise<string> {
+  async registereEmployee(
+    employeeDto: CreateEmployeeDto,
+  ): Promise<LoginResponse> {
+    const defaultPassword = employeeDto.email.split('@')[0];
+    if (employeeDto.password === '' || employeeDto.password === null) {
+      employeeDto.password = defaultPassword;
+    }
+
     if ((await this.findEmployeeByEmail(employeeDto.email)) == true) {
       throw new CustomAlreadyExistException(
         'employee already register by this email',
@@ -46,11 +57,74 @@ export class EmployeeService {
     const savedEmployee = await this.employeeRepo.save(employee);
     const employeJobRoleDto: CreateEmployeeJobRoleDto = {
       employeeId: savedEmployee.id,
-      jobRoleId:role.id,
-      startDate:new Date().toISOString(),
+      jobRoleId: role.id,
+      startDate: new Date().toISOString(),
     };
-    await this.employeeJobRole.createEmployeeJobRole(employeJobRoleDto)
+    await this.employeeJobRoleService.createEmployeeJobRole(employeJobRoleDto);
+
+    const accessToken = this.jwttil.generateAccessToken(
+      { employeeId: savedEmployee.email },
+      role.roleName,
+    );
+
+    const refreshToken = this.jwttil.generateRefreshToken(
+      { employeeId: savedEmployee.email },
+      role.roleName,
+    );
+    const response: LoginResponse = {
+      token: accessToken,
+      refreshToken: refreshToken,
+      email: savedEmployee.email,
+      role:role.roleName
+    };
+    return response;
+  }
+
+  async loginUser(dto: AuthenticationRequestDTO): Promise<LoginResponse> {
+    if (!dto.email) {
+      throw new UnauthorizedException('User has no email assigned');
+    }
+    if (!dto.password) {
+      throw new UnauthorizedException('User has no email password');
+    }
+
+    const savedEmployee = await this.employeeRepository.employeeFindByEmail(
+      dto.email,
+    );
+
+    if (!savedEmployee) {
+      throw new UnauthorizedException('Invalid user credentials');
+    }
+
+    const isPasswordValid = await bcrypt.compare(
+      dto.password,
+      savedEmployee.password,
+    );
+
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Invalid user credentials');
+    }
     
-    return 'created';
+    const role = await this.employeeJobRoleService.findJobRoleByEmployeeId(
+      savedEmployee.id,
+    );
+
+    const accessToken = this.jwttil.generateAccessToken(
+      { employeeId: savedEmployee.email },
+      role.roleName,
+    );
+
+    const refreshToken = this.jwttil.generateRefreshToken(
+      { employeeId: savedEmployee.email },
+      role.roleName,
+    );
+
+    const response: LoginResponse = {
+      token: accessToken,
+      refreshToken: refreshToken,
+      email: savedEmployee.email,
+      role:role.roleName
+    };
+    return response;
   }
 }

@@ -8,11 +8,12 @@ import {JobRoleRepository} from '../repository/job-role.repository'
 import { JobRole } from '../entity/job-role.entity';
 import { JobRoleModule, } from '../module/job-role.module';
 import { EmployeeJobRoleModule } from './employee-job-role.module';
+import { JwtUtil } from '../util/jwt.util';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Employee]),JobRoleModule,EmployeeJobRoleModule],
   exports: [TypeOrmModule],
   controllers: [EmployeeController],
-  providers:[EmployeeRepository,EmployeeService]
+  providers:[EmployeeRepository,EmployeeService,JwtUtil]
 })
 export class EmployeeModule {}
