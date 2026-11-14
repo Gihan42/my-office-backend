@@ -59,4 +59,9 @@ export class CreateEmployeeDto {
   @AutoMap()
   @IsOptional()
   status?: boolean;
+
+  @IsBoolean()
+  @AutoMap()
+  @IsOptional()
+  googleAccount: boolean
 }

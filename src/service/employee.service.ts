@@ -1,4 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { EmployeeRepository } from '../repository/employee.repository';
 import { CreateEmployeeDto } from '../dto/employee/create-employee.dto';
 import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception';
@@ -46,6 +50,7 @@ export class EmployeeService {
         409,
       );
     }
+
     const employee = this.employeeRepo.create({
       ...employeeDto,
       joinDate: new Date(employeeDto.joinDate),
@@ -75,7 +80,7 @@ export class EmployeeService {
       token: accessToken,
       refreshToken: refreshToken,
       email: savedEmployee.email,
-      role:role.roleName
+      role: role.roleName,
     };
     return response;
   }
@@ -104,7 +109,7 @@ export class EmployeeService {
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid user credentials');
     }
-    
+
     const role = await this.employeeJobRoleService.findJobRoleByEmployeeId(
       savedEmployee.id,
     );
@@ -123,8 +128,36 @@ export class EmployeeService {
       token: accessToken,
       refreshToken: refreshToken,
       email: savedEmployee.email,
-      role:role.roleName
+      role: role.roleName,
     };
     return response;
+  }
+
+  async findUserByEmailForVerifyAccount(email: string): Promise<boolean> {
+    const user = await this.employeeRepository.employeeFindByEmail(email);
+    if (!user) {
+      throw new NotFoundException('User not found with this email');
+    }
+    return !!user.googleAccount;
+  }
+
+  async changePassword(email: string, newPassword: string): Promise<string> {
+    const existingEmployeeByEmail =
+      await this.employeeRepository.employeeFindByEmail(email);
+    if (!existingEmployeeByEmail) {
+      throw new NotFoundException('cannot find employee by email');
+    }
+    // const existingEmployeeById = await this.employeeRepository.employeeFindById(
+    //   existingEmployeeByEmail.id,
+    // );
+
+    if (!newPassword || newPassword.trim() === '') {
+      throw new BadRequestException('new password is empty');
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    existingEmployeeByEmail.password = hashedPassword;
+    await this.employeeRepo.save(existingEmployeeByEmail);
+    return 'Password changed successfully';
   }
 }
