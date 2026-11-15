@@ -17,10 +17,22 @@ import { CreateEmployeeDto } from '../dto/employee/create-employee.dto';
 import { ResponseUtil } from '../util/response/response.util';
 import { AuthenticationRequestDTO } from '../dto/authentication-request/crete-authentication.dto';
 import { GoogleAuthDto } from '../dto/authentication-request/google-auth.dto';
+import { JwtAuthGuard } from '../auth-guards/jwt.guard';
+import { Roles } from '../auth-guards/roles.decorator';
+import { RolesGuard } from '../auth-guards/role.guard';
 
 @Controller('employee')
 export class EmployeeController {
   constructor(private readonly employeeService: EmployeeService) {}
+
+  @Get('/sample')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('Manager')
+  @HttpCode(HttpStatus.OK)
+  async sampleGet(): Promise<string> {
+    console.log('awa');
+    return 'ok';
+  }
 
   @Post('/register')
   @HttpCode(HttpStatus.CREATED)
@@ -35,7 +47,6 @@ export class EmployeeController {
     const loginResponse = await this.employeeService.loginUser(dto);
     return new ResponseUtil(200, 'Success', loginResponse);
   }
-
 
   @Put('/:email/:new_passowrd/change-password')
   @HttpCode(HttpStatus.CREATED)
@@ -63,7 +74,7 @@ export class EmployeeController {
     return new ResponseUtil(200, 'Success', response);
   }
 
-  @Post('google-auth')   
+  @Post('google-auth')
   async googleAuth(@Body() dto: GoogleAuthDto) {
     const data = await this.employeeService.googleAuth(dto.idToken);
     return { data };

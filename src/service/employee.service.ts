@@ -133,9 +133,7 @@ export class EmployeeService {
       role: role.roleName,
     };
     return response;
-  };
-
-  
+  }
 
   async findUserByEmailForVerifyAccount(email: string): Promise<boolean> {
     const user = await this.employeeRepository.employeeFindByEmail(email);
@@ -165,65 +163,68 @@ export class EmployeeService {
     return 'Password changed successfully';
   }
 
+  async googleAuth(idToken: string) {
+    // 1. Firebase token verify
+    let decoded;
+    try {
+      decoded = await this.firebaseAdmin.verifyIdToken(idToken);
+    } catch {
+      throw new UnauthorizedException('Invalid Google token');
+    }
 
-async googleAuth(idToken: string) {
-  // 1. Firebase token verify
-  let decoded;
-  try {
-    decoded = await this.firebaseAdmin.verifyIdToken(idToken);
-  } catch {
-    throw new UnauthorizedException('Invalid Google token');
-  }
+    const email = decoded.email;
+    if (!email) throw new UnauthorizedException('No email in token');
 
-  const email = decoded.email;
-  if (!email) throw new UnauthorizedException('No email in token');
+    // 2. Employee innawada balanna, naththam hadanna
+    let employee = await this.employeeRepository.employeeFindByEmail(email);
 
-  // 2. Employee innawada balanna, naththam hadanna
-  let employee = await this.employeeRepository.employeeFindByEmail(email);
+    if (!employee) {
+      const role = await this.jobRoleService.findJobRoleByRoleName(
+        RoleName.EMPLOYEE,
+      );
+      employee = await this.employeeRepo.save({
+        fullName: decoded.name ?? '',
+        email,
+        googleAccount: true,
+        employeeId: `EMP${Date.now()}`,
+        joinDate: new Date().toISOString().split('T')[0],
+        nic: `NIC${Date.now()}`,
+        address1: 'N/A',
+        empType: 'Permanent',
+        contact1: '0000000000',
+      });
 
-  if (!employee) {
-    const role = await this.jobRoleService.findJobRoleByRoleName(
-      RoleName.EMPLOYEE,
+      const employeJobRoleDto: CreateEmployeeJobRoleDto = {
+        employeeId: employee.id,
+        jobRoleId: role.id,
+        startDate: new Date().toISOString(),
+      };
+      await this.employeeJobRoleService.createEmployeeJobRole(
+        employeJobRoleDto,
+      );
+    }
+
+    // 3. Role eka (employee save wunata passe)
+    const jobRole = await this.employeeJobRoleService.findJobRoleByEmployeeId(
+      employee.id,
     );
-    employee = await this.employeeRepo.save({
-      fullName: decoded.name ?? '',
-      email,
-      googleAccount: true,
-      employeeId: `EMP${Date.now()}`,
-      joinDate: new Date().toISOString().split('T')[0],
-      nic: `NIC${Date.now()}`,
-      address1: 'N/A',
-      empType: 'Permanent',
-      contact1: '0000000000',
-    });
+    const roleName = jobRole?.roleName ?? 'employee'; // role naththam default
 
-    const employeJobRoleDto: CreateEmployeeJobRoleDto = {
-      employeeId: employee.id,
-      jobRoleId: role.id,
-      startDate: new Date().toISOString(),
+    // 4. Tokens
+    const accessToken = this.jwttil.generateAccessToken(
+      { employeeId: employee.email },
+      roleName,
+    );
+    const refreshToken = this.jwttil.generateRefreshToken(
+      { employeeId: employee.email },
+      roleName,
+    );
+
+    return {
+      token: accessToken,
+      refreshToken,
+      email: employee.email,
+      role: roleName,
     };
-    await this.employeeJobRoleService.createEmployeeJobRole(employeJobRoleDto);
   }
-
-  // 3. Role eka (employee save wunata passe)
-  const jobRole = await this.employeeJobRoleService.findJobRoleByEmployeeId(employee.id);
-  const roleName = jobRole?.roleName ?? 'employee'; // role naththam default
-
-  // 4. Tokens
-  const accessToken = this.jwttil.generateAccessToken(
-    { employeeId: employee.email },
-    roleName,
-  );
-  const refreshToken = this.jwttil.generateRefreshToken(
-    { employeeId: employee.email },
-    roleName,
-  );
-
-  return {
-    token: accessToken,
-    refreshToken,
-    email: employee.email,
-    role: roleName,
-  };
-}
 }

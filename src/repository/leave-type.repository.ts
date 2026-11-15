@@ -1,0 +1,32 @@
+import { Injectable } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { LeaveType } from '../entity/leave-type.entity';
+import { CreateLeaveTypeDto } from '../dto/leave-type/create-leave-type.dto';
+@Injectable()
+export class LeaveTypeRepository {
+  constructor(private readonly dataSource: DataSource) {}
+
+  async leaveTypeFindByName(leaveTypeName: string): Promise<LeaveType | null> {
+    const rows = await this.dataSource.query(
+      `SELECT * FROM leave_type WHERE "leaveTypeName" = $1 AND  "status"= true`,
+      [leaveTypeName],
+    );
+    return rows[0] ?? null;
+  }
+
+  async leaveTypeFindById(id: number): Promise<LeaveType | null> {
+    const rows = await this.dataSource.query(
+      `SELECT * FROM leave_type WHERE "id" = $1 AND  "status"= true`,
+      [id],
+    );
+    return rows[0] ?? null;
+  }
+
+  async getAllleaveType(): Promise<LeaveType[]> {
+    const rows = await this.dataSource.query(
+      `SELECT * FROM leave_type WHERE status = true`,
+    );
+
+    return rows;
+  }
+}
