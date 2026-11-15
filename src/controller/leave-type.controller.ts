@@ -67,7 +67,7 @@ export class LeaveTypeController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('Manager', 'Hr')
   @HttpCode(HttpStatus.OK)
-  async getAllLeaveTypePermanent() {
+  async getAllLeaveType() {
     const response = await this.leaveTypeService.getAllLeaveTypes();
     return new ResponseUtil(200, 'Get All Leave Type', response);
   }
