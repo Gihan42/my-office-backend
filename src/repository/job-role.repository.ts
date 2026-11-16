@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { JobRole } from '../entity/job-role.entity';
 import { plainToInstance } from 'class-transformer';
+import { JobRoleView } from './interface/job-role-view.interface';
 @Injectable()
 export class JobRoleRepository {
   constructor(private readonly dataSource: DataSource) {}
@@ -24,5 +25,11 @@ export class JobRoleRepository {
 
   async employeeJobRoleFindById(id: number) {
     return this.dataSource.query(`SELECT * FROM job_role WHERE "id"=$1`, [id]);
+  };
+
+  async getJobRoleNameAndId():Promise<JobRoleView[]>{
+    return this.dataSource.query(
+      `SELECT "id","roleName" AS "jobRole" FROM job_role WHERE "status" = true`
+    )
   }
 }

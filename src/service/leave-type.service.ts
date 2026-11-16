@@ -12,6 +12,7 @@ import { CreateLeaveTypeDto } from '../dto/leave-type/create-leave-type.dto';
 import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception';
 import { UpdateLeaveTypeDto } from '../dto/leave-type/update-leave-type.dto';
 import { plainToInstance } from 'class-transformer';
+import {RoleTypeView} from '../repository/interface/role-type-view.interface';
 
 @Injectable()
 export class LeaveTypeService {
@@ -125,5 +126,9 @@ export class LeaveTypeService {
     return plainToInstance(CreateLeaveTypeDto, leaveTypes, {
       excludeExtraneousValues: true,
     });
+  }
+
+  async getLeaveTypeIdAndName(): Promise<RoleTypeView[]>{
+    return await this. leaveTypeRepository.getRoleTypeNameAndId()
   }
 }

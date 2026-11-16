@@ -71,4 +71,14 @@ export class LeaveTypeController {
     const response = await this.leaveTypeService.getAllLeaveTypes();
     return new ResponseUtil(200, 'Get All Leave Type', response);
   }
+
+  @Get('/leave-type-id-name')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('Manager', 'Hr')
+  @HttpCode(HttpStatus.OK)
+  async getLeaveTypeIdAndName() {
+    const response = await this.leaveTypeService.getLeaveTypeIdAndName();
+    return new ResponseUtil(200, 'Gel Leave Type Id And Name', response);
+  }
+  
 }

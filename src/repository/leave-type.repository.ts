@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { LeaveType } from '../entity/leave-type.entity';
 import { CreateLeaveTypeDto } from '../dto/leave-type/create-leave-type.dto';
+import { RoleTypeView } from './interface/role-type-view.interface';
 @Injectable()
 export class LeaveTypeRepository {
   constructor(private readonly dataSource: DataSource) {}
@@ -28,5 +29,12 @@ export class LeaveTypeRepository {
     );
 
     return rows;
-  }
+  };
+
+  async getRoleTypeNameAndId():Promise<RoleTypeView[]>{
+      return this.dataSource.query(
+        `SELECT "id","leaveTypeName" AS "roleType"  FROM leave_type WHERE "status" = true
+`
+      )
+    }
 }
