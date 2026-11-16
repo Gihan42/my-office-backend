@@ -75,8 +75,9 @@ export class LeaveTypeService {
 
     if (dto.description !== undefined) {
       leaveType.description = dto.description;
+      
     }
-
+    leaveType.updatedAt =  new Date();
     await this.leaveTypeRepo.save(leaveType);
 
     return 'ok';
