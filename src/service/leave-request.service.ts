@@ -1,0 +1,69 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { LeaveRequest } from '../entity/leave-request.entity';
+import { Repository } from 'typeorm';
+import { JobRoleRepository } from '../repository/job-role.repository';
+import { EmployeeRepository } from '../repository/employee.repository';
+import { LeaveTypeRepository } from '../repository/leave-type.repository';
+import { LeaveRequestRepository } from '../repository/leave-request.repository';
+import { CreateLeaveRequestDto } from '../dto/leave-request/create-leave-request.dto';
+import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception';
+
+@Injectable()
+export class LeaveRequestService {
+  constructor(
+    @InjectRepository(LeaveRequest)
+    private readonly leaveRequestRepo: Repository<LeaveRequest>,
+    private readonly leaveRequestRepository: LeaveRequestRepository,
+    private readonly employeeRepository: EmployeeRepository,
+    private readonly jobRoleRepository: JobRoleRepository,
+    private readonly leaveTypeRepository: LeaveTypeRepository,
+  ) {}
+
+  async createLeaveRequset(dto: CreateLeaveRequestDto): Promise<string> {
+    if (!(await this.employeeRepository.employeeFindById(dto.employeeId))) {
+      throw new NotFoundException('not found record related to employee id');
+    }
+    if (
+      !(await this.jobRoleRepository.employeeJobRoleFindById(dto.jobRoleId))
+    ) {
+      throw new NotFoundException('not found record related to job role id');
+    }
+    if (
+      !(await this.leaveTypeRepository.FindByAvailableleaveTypeId(
+        dto.leaveTypeId,
+      ))
+    ) {
+      throw new NotFoundException('not found record related to leave type id');
+    }
+    const requestNo = this.buildRequestNo(dto);
+
+    const exists = await this.leaveRequestRepo.findOneBy({ requestNo });
+    if (exists) {
+      throw new CustomAlreadyExistException(
+        'leave request already exists for these dates',
+        '',
+        409,
+      );
+    }
+
+    const leaveRequest = this.leaveRequestRepo.create({
+      ...dto,
+      requestNo
+    });
+
+    const saved = await this.leaveRequestRepo.save(leaveRequest);
+
+    if (saved) {
+      return 'Leave request sent successfully';
+    } else {
+      return 'Leave request not sent ';
+    }
+  }
+
+  private buildRequestNo(dto: CreateLeaveRequestDto): string {
+    const from = dto.fromDate.slice(0, 10).replace(/-/g, '');
+    const to = dto.toDate.slice(0, 10).replace(/-/g, '');
+    return `LR-${from}-${to}-${dto.employeeId}`;
+  }
+}

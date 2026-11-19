@@ -14,6 +14,7 @@ import { CreateRoleLeaveAllocationDto } from '../dto/role-leave-allocation/creat
 import { UpdateRoleLeaveAllocationDto } from '../dto/role-leave-allocation/update-role-leave-allocation.dto';
 import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception';
 import { RoleLeaveAllocationView } from '../repository/interface/role-leave-allocation-view.interface';
+import { CustomIllegalArgumentException } from '../util/exceptions/custom-exceptions/custom-illegal-arg.exception';
 
 @Injectable()
 export class LeaveAllocateService {
@@ -31,7 +32,15 @@ export class LeaveAllocateService {
     if (!dto.jobRoleId || !dto.leaveTypeId) {
       throw new NotFoundException('job role or leave type not found');
     }
-
+    const exsist =await this.leaveAllocateRepository.findRoleLeaveAllocateByRoleIdAndLeaveTypeId(
+        dto.jobRoleId,
+        dto.leaveTypeId,
+      )
+    if (
+      exsist
+    ) {
+      throw new CustomIllegalArgumentException('leave rtpe already exit')
+    }
     const leaveAllocate = this.leaveAllocateRepo.create({
       annualEntitlement: dto.annualEntitlement,
       status: dto.status,

@@ -37,4 +37,13 @@ export class LeaveTypeRepository {
 `
       )
     }
+
+  async FindByAvailableleaveTypeId(id: number): Promise<LeaveType | null> {
+    const rows = await this.dataSource.query(
+      `SELECT * FROM leave_type WHERE "id" = $1 AND  "status"= true AND "requiresApproval"=true
+`,
+      [id],
+    );
+    return rows[0] ?? null;
+  }
 }

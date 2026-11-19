@@ -21,4 +21,10 @@ export class EmployeeRepository {
     return rows[0] ?? null;
   };
 
+  async getAllActiveEmployee():Promise<Employee[]>{
+        return this.dataSource.query(`SELECT * FROM employee WHERE "status" = true`)
+  }
+
+
+
 }

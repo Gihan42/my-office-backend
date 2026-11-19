@@ -15,9 +15,11 @@ import { LeaveRequestModule } from './module/leave-request.module';
 import { LeaveApprovalModule } from './module/leave-approval.module';
 import { AutomapperModule } from '@automapper/nestjs';
 import { classes } from '@automapper/classes';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
+    ScheduleModule.forRoot(),
     AutomapperModule.forRoot({ strategyInitializer: classes() }),
     ConfigModule.forRoot({
       isGlobal: true,
