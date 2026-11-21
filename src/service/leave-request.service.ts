@@ -8,6 +8,7 @@ import { LeaveTypeRepository } from '../repository/leave-type.repository';
 import { LeaveRequestRepository } from '../repository/leave-request.repository';
 import { CreateLeaveRequestDto } from '../dto/leave-request/create-leave-request.dto';
 import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception';
+import { LeaveRequestStatus } from '../entity/enum/leave-request-status';
 
 @Injectable()
 export class LeaveRequestService {
@@ -49,7 +50,7 @@ export class LeaveRequestService {
 
     const leaveRequest = this.leaveRequestRepo.create({
       ...dto,
-      requestNo
+      requestNo,
     });
 
     const saved = await this.leaveRequestRepo.save(leaveRequest);
@@ -65,5 +66,23 @@ export class LeaveRequestService {
     const from = dto.fromDate.slice(0, 10).replace(/-/g, '');
     const to = dto.toDate.slice(0, 10).replace(/-/g, '');
     return `LR-${from}-${to}-${dto.employeeId}`;
+  }
+
+  async cancelLeaveRequest(
+    id: number,
+    cancellationReason: string,
+  ): Promise<string> {
+    const exsist =
+      await this.leaveRequestRepository.notCancelledLeaveRequestFindById(id);
+    if (!exsist) {
+      throw new NotFoundException('can not find leave request');
+    } else {
+      exsist.status = LeaveRequestStatus.CANCELED;
+      exsist.updatedAt = new Date();
+      exsist.cancelledAt= new Date();
+      exsist.cancellationReason = cancellationReason;
+      await this.leaveRequestRepo.save(exsist);
+      return 'Leave request cancel successfully ';
+    }
   }
 }

@@ -17,17 +17,16 @@ export class EmployeeLeaveBalanceController {
     private readonly employeeLeaveBalanceService: EmployeeLeaveBalanceService,
   ) {}
 
-  // POST /employee-leave-balance/fill
-  // Manually trigger: insert missing leave balance rows for the current year
-  @Post('/fill')
-  @HttpCode(HttpStatus.OK)
-  async fillLeaveBalances(): Promise<ResponseUtil> {
-    const count =
-      await this.employeeLeaveBalanceService.allocateLeaveBalancesForCurrentYear();
-    return new ResponseUtil(
-      200,
-      `Leave balance fill completed. ${count} new rows inserted.`,
-      { inserted: count },
-    );
-  }
+
+  // @Post('/fill')
+  // @HttpCode(HttpStatus.OK)
+  // async fillLeaveBalances(): Promise<ResponseUtil> {
+  //   const count =
+  //     await this.employeeLeaveBalanceService.allocateLeaveBalancesForCurrentYear();
+  //   return new ResponseUtil(
+  //     200,
+  //     `Leave balance fill completed. ${count} new rows inserted.`,
+  //     { inserted: count },
+  //   );
+  // }
 }

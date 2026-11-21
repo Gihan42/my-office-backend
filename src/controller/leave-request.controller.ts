@@ -11,23 +11,40 @@ import {
   Delete,
   Get,
   Query,
+  Patch,
 } from '@nestjs/common';
-import { LeaveRequestService } from "../service/leave-request.service";
-import { ResponseUtil } from "../util/response/response.util";
-import { CreateLeaveRequestDto } from "../dto/leave-request/create-leave-request.dto";
+import { LeaveRequestService } from '../service/leave-request.service';
+import { ResponseUtil } from '../util/response/response.util';
+import { CreateLeaveRequestDto } from '../dto/leave-request/create-leave-request.dto';
+import { JwtAuthGuard } from '../auth-guards/jwt.guard';
+import { Roles } from '../auth-guards/roles.decorator';
+import { RolesGuard } from '../auth-guards/role.guard';
 
 @Controller('leave-request')
-export class LeaveRequestController{
+export class LeaveRequestController {
+  constructor(private readonly leaveRequestService: LeaveRequestService) {}
 
-    constructor(
-        private readonly leaveRequestService : LeaveRequestService
-    ){}
+  @Post('/create')
+  @HttpCode(HttpStatus.CREATED)
+  async createLeaveRequest(
+    @Body() dto: CreateLeaveRequestDto,
+  ): Promise<ResponseUtil> {
+    const response = await this.leaveRequestService.createLeaveRequset(dto);
+    return new ResponseUtil(201, 'Created Leaveuest Successfully', response);
+  }
 
-    @Post('/create')
-    @HttpCode(HttpStatus.CREATED)
-    async createLeaveRequest(@Body() dto : CreateLeaveRequestDto):Promise<ResponseUtil>{
-       const response = await this.leaveRequestService.createLeaveRequset(dto);
-        return new ResponseUtil(201, 'Created Leaveuest Successfully', response);
-    }
-
+  @Patch('/canceld')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('Manager', 'Hr')
+  @HttpCode(HttpStatus.OK)
+  async canceledLeaveRequest(
+    @Query('id') id: number,
+    @Query('cancellationReason') cancellationReason: string,
+  ): Promise<ResponseUtil> {
+    const response = await this.leaveRequestService.cancelLeaveRequest(
+      id,
+      cancellationReason,
+    );
+    return new ResponseUtil(201, 'Canceled  Leaveuest Successfully', response);
+  }
 }

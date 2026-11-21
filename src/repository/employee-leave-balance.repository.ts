@@ -27,5 +27,16 @@ export class EmployeeLeaveBalanceRepository {
        INNER JOIN leave_type lt ON lt.id = rla."leaveTypeId"
        WHERE rla.status = true AND lt.status = true`,
     );
-  }
+  };
+
+  async getAllEmployeeLeaveBalance(){
+    return this.dataSource.query(`SELECT * FROM employee_leave_balance`)
+  };
+
+  async getAllLeaveBalanceWhereEmpIdAndLeaveTypeId(employeeId:number,leaveTypeId:number):Promise<EmployeeLeaveBalance | null>{
+    const row = await 
+    this.dataSource.
+    query(`SELECT * FROM employee_leave_balance WHERE "employeeId" = $1 AND "leaveTypeId" = $2 AND status=true`, [employeeId, leaveTypeId])
+    return row[0] ?? null;
+  };
 }

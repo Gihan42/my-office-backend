@@ -12,7 +12,7 @@ import { JwtUtil } from '../util/jwt.util';
 
 @Module({
   imports: [TypeOrmModule.forFeature([EmployeeLeaveBalance])],
-  exports: [TypeOrmModule],
+  exports: [TypeOrmModule,EmployeeLeaveBalanceService],
   providers: [
     EmployeeLeaveBalanceRepository,
     EmployeeLeaveBalanceService,

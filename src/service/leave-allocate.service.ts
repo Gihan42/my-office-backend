@@ -15,6 +15,7 @@ import { UpdateRoleLeaveAllocationDto } from '../dto/role-leave-allocation/updat
 import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception';
 import { RoleLeaveAllocationView } from '../repository/interface/role-leave-allocation-view.interface';
 import { CustomIllegalArgumentException } from '../util/exceptions/custom-exceptions/custom-illegal-arg.exception';
+import { EmployeeLeaveBalanceService } from './employee-leave-balance.service';
 
 @Injectable()
 export class LeaveAllocateService {
@@ -24,6 +25,7 @@ export class LeaveAllocateService {
     private readonly leaveAllocateRepository: LeaveAllocateRepository,
     private readonly jobRoleRepository: JobRoleRepository,
     private readonly leaveTypeRepository: LeaveTypeRepository,
+    private readonly employeeLeaveBalanceService: EmployeeLeaveBalanceService
   ) {}
 
   async createRoleToLeaveAllocate(
@@ -37,10 +39,10 @@ export class LeaveAllocateService {
         dto.leaveTypeId,
       )
     if (
-      exsist
+      exsist.length>0
     ) {
-      throw new CustomIllegalArgumentException('leave rtpe already exit')
-    }
+      throw new CustomIllegalArgumentException('leave allocation already exists for this role and leave type')
+    }else{
     const leaveAllocate = this.leaveAllocateRepo.create({
       annualEntitlement: dto.annualEntitlement,
       status: dto.status,
@@ -54,6 +56,7 @@ export class LeaveAllocateService {
       return 'not save leave allocate';
     }
   }
+  }
   async updateRoleToLeaveAllocate(
     id: number,
     dto: UpdateRoleLeaveAllocationDto,
@@ -64,7 +67,7 @@ export class LeaveAllocateService {
     }
     const newJobRoleId = dto.jobRoleId ?? existing.jobRoleId;
     const newLeaveTypeId = dto.leaveTypeId ?? existing.leaveTypeId;
-
+ 
     const duplicate = await this.leaveAllocateRepo.findOneBy({
       jobRoleId: newJobRoleId,
       leaveTypeId: newLeaveTypeId,
@@ -77,8 +80,18 @@ export class LeaveAllocateService {
         409,
       );
     }
+    const exsist =await this.leaveAllocateRepository.findRoleLeaveAllocateByRoleIdAndLeaveTypeId(
+        newJobRoleId,
+        newLeaveTypeId,
+      )
+    if (
+      exsist.length>0
+    ) {
+      throw new CustomIllegalArgumentException('leave allocation already exists for this role and leave type')
+    }else{
     await this.leaveAllocateRepo.update({ id }, dto);
     return 'updated leave allocate';
+    }
   }
 
   async deleteLeaveAllocatePermanent(id: number): Promise<string> {

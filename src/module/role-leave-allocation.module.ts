@@ -8,9 +8,10 @@ import { LeaveAllocateController } from '../controller/leave-allocate.controller
 import { JobRoleRepository } from '../repository/job-role.repository';
 import { LeaveTypeRepository } from '../repository/leave-type.repository';
 import { JwtUtil } from '../util/jwt.util';
+import { EmployeeLeaveBalanceModule } from './employee-leave-balance.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([RoleLeaveAllocation])],
+  imports: [TypeOrmModule.forFeature([RoleLeaveAllocation]),EmployeeLeaveBalanceModule ],
   providers:[LeaveAllocateService,LeaveAllocateRepository,JobRoleRepository,LeaveTypeRepository,JwtUtil],
   controllers:[LeaveAllocateController],
   exports: [TypeOrmModule],

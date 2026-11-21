@@ -19,7 +19,7 @@ export class LeaveAllocateRepository{
 
     async findRoleLeaveAllocateByRoleIdAndLeaveTypeId(roleId:number,roleTypeId:number){
          return this.dataSource.query
-         (`SELECT * FROM role_leave_allocation WHERE "jobRoleId" = $1 AND "leaveTypeId" = $2 AND "status" ='true'`,
+         (`SELECT * FROM role_leave_allocation WHERE "jobRoleId" = $1 AND "leaveTypeId" = $2 AND "status" =true`,
          [roleId,roleTypeId]) 
     }
     async findAllWithNames(): Promise<RoleLeaveAllocationView[]> {
@@ -39,5 +39,9 @@ export class LeaveAllocateRepository{
        INNER JOIN leave_type lt ON lt.id = rla."leaveTypeId"
        ORDER BY rla.id`,
     );
+  };
+
+  async getAllActiveLeaveAllocation(){
+    return this.dataSource.query(`SELECT  * FROM role_leave_allocation WHERE "status"=true`)
   }
 }
