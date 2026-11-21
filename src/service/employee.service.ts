@@ -70,7 +70,7 @@ export class EmployeeService {
     await this.employeeJobRoleService.createEmployeeJobRole(employeJobRoleDto);
 
     const accessToken = this.jwttil.generateAccessToken(
-      { employeeId: savedEmployee.email },
+      { id: savedEmployee.id, email: savedEmployee.email },
       role.roleName,
     );
 
@@ -117,7 +117,7 @@ export class EmployeeService {
     );
 
     const accessToken = this.jwttil.generateAccessToken(
-      { employeeId: savedEmployee.email },
+      { id: savedEmployee.id, email: savedEmployee.email },
       role.roleName,
     );
 
@@ -211,8 +211,13 @@ export class EmployeeService {
     const roleName = jobRole?.roleName ?? 'employee'; // role naththam default
 
     // 4. Tokens
+    // const accessToken = this.jwttil.generateAccessToken(
+    //   { employeeId: employee.email },
+    //   roleName,
+    // );
+
     const accessToken = this.jwttil.generateAccessToken(
-      { employeeId: employee.email },
+      { id: employee.id, email: employee.email },
       roleName,
     );
     const refreshToken = this.jwttil.generateRefreshToken(

@@ -8,7 +8,7 @@ import { EmployeeRepository } from '../repository/employee.repository';
 import { EmployeeJobRoleRepository } from '../repository/employee-job-role-repository';
 import { LeaveAllocateRepository } from '../repository/leave-allocate.repository';
 import { LeaveTypeRepository } from '../repository/leave-type.repository';
-
+import {EmployeeLeaveBalanceView} from '../repository/interface/employee-leave-balance-view.interface'
 @Injectable()
 export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
   private readonly logger = new Logger(EmployeeLeaveBalanceService.name);
@@ -75,5 +75,13 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
   async createLeaveBlanceWhenAllocateLeave(empId : number,leaveTypeId : number){
     const exist = await this.employeeLeaveBalanceRepository.getAllLeaveBalanceWhereEmpIdAndLeaveTypeId(empId,leaveTypeId);
     console.log(exist)
-  }
+  };
+
+  async getLeaveBalancesByEmployeeId(
+  employeeId: number,
+): Promise<EmployeeLeaveBalanceView[]> {
+  return this.employeeLeaveBalanceRepository.findLeaveBalancesByEmployeeId(
+    employeeId,
+  );
+}
 }

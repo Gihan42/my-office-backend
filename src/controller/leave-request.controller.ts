@@ -45,6 +45,15 @@ export class LeaveRequestController {
       id,
       cancellationReason,
     );
-    return new ResponseUtil(201, 'Canceled  Leaveuest Successfully', response);
+    return new ResponseUtil(201, 'Canceled  Leave request Successfully', response);
+  }
+
+  @Get('/byEmpId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @HttpCode(HttpStatus.OK)
+  async getAllRequestByEmployeeId(@Req() req: any): Promise<ResponseUtil> {
+    const empId=req.user.empId
+    const response = await this.leaveRequestService.getAllLeaveRequestByEmployeeId (empId);
+    return new ResponseUtil(200, 'Fetch All  Leave request by employee', response);
   }
 }

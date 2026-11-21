@@ -30,6 +30,8 @@ export class JwtAuthGuard implements CanActivate {
 
       const decoded = this.jwtUtil.verifyToken(token);
       request.user = {
+        empId: decoded.id,
+        email: decoded.email || decoded.sub,
         userId: decoded.sub,
         role: decoded.type,
         tokenType: decoded.token_type,

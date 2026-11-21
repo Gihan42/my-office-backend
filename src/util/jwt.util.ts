@@ -17,14 +17,26 @@ export class JwtUtil {
     this.REFRESH_EXPIRE = process.env.JWT_REFRESH_EXPIRATION;
   }
 
-  generateAccessToken(employee: { employeeId: string }, role: string): string {
-    const options: SignOptions = {
-      expiresIn: this.ACCESS_EXPIRE as jwt.SignOptions['expiresIn'],
-      subject: employee.employeeId,
-    };
+  // generateAccessToken(employee: { employeeId: string }, role: string): string {
+  //   const options: SignOptions = {
+  //     expiresIn: this.ACCESS_EXPIRE as jwt.SignOptions['expiresIn'],
+  //     subject: employee.employeeId,
+  //   };
 
-    return jwt.sign({ type: role, token_type: 'access' }, this.SECRET, options);
-  }
+  //   return jwt.sign({ type: role, token_type: 'access' }, this.SECRET, options);
+  // }
+
+  generateAccessToken(employee: { id: number; email: string }, role: string): string {
+  const options: SignOptions = {
+    expiresIn: this.ACCESS_EXPIRE as jwt.SignOptions['expiresIn'],
+    subject: employee.email,
+  };
+   return jwt.sign(
+    { id: employee.id, email: employee.email, type: role, token_type: 'access' },
+    this.SECRET,
+    options,
+  );
+}
 
   generateRefreshToken(employee: { employeeId: string }, role: string): string {
     const options: SignOptions = {

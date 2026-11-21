@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { EmployeeLeaveBalance } from '../entity/employee-leave-balance.entity';
+import {EmployeeLeaveBalanceView} from '../repository/interface/employee-leave-balance-view.interface'
 
 @Injectable()
 export class EmployeeLeaveBalanceRepository {
@@ -39,4 +40,24 @@ export class EmployeeLeaveBalanceRepository {
     query(`SELECT * FROM employee_leave_balance WHERE "employeeId" = $1 AND "leaveTypeId" = $2 AND status=true`, [employeeId, leaveTypeId])
     return row[0] ?? null;
   };
+  async findLeaveBalancesByEmployeeId(
+    employeeId: number,
+  ): Promise<EmployeeLeaveBalanceView[]> {
+    return this.dataSource.query(
+      `SELECT
+         elb."id",
+         elb."employeeId",
+         lt."leaveTypeName",
+         elb."year",
+         elb."allocatedDays",
+         elb."usedDays",
+         elb."remainingDays"
+       FROM employee_leave_balance elb
+       INNER JOIN leave_type lt ON lt."id" = elb."leaveTypeId"
+       WHERE elb."employeeId" = $1
+         AND elb."status" = true
+         AND lt."status" = true`,
+      [employeeId],
+    );
+  }
 }
