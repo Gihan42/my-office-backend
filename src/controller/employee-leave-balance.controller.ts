@@ -36,7 +36,6 @@ export class EmployeeLeaveBalanceController {
   @HttpCode(HttpStatus.OK)
   async getEmployeeLeaveBalance(@Req() req: any): Promise<ResponseUtil> {
     const empId = req.user.empId;
-    console.log(empId);
     const response =
       await this.employeeLeaveBalanceService.getLeaveBalancesByEmployeeId(
         empId,

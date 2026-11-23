@@ -1,5 +1,10 @@
-import { Injectable, Logger, OnModuleInit,OnApplicationBootstrap  } from '@nestjs/common';
-import { Cron } from '@nestjs/schedule';
+import {
+  Injectable,
+  Logger,
+  OnModuleInit,
+  OnApplicationBootstrap,
+} from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { EmployeeLeaveBalance } from '../entity/employee-leave-balance.entity';
@@ -8,7 +13,7 @@ import { EmployeeRepository } from '../repository/employee.repository';
 import { EmployeeJobRoleRepository } from '../repository/employee-job-role-repository';
 import { LeaveAllocateRepository } from '../repository/leave-allocate.repository';
 import { LeaveTypeRepository } from '../repository/leave-type.repository';
-import {EmployeeLeaveBalanceView} from '../repository/interface/employee-leave-balance-view.interface'
+import { EmployeeLeaveBalanceView } from '../repository/interface/employee-leave-balance-view.interface';
 @Injectable()
 export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
   private readonly logger = new Logger(EmployeeLeaveBalanceService.name);
@@ -70,18 +75,68 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
         await this.employeeLeaveBalanceRepo.save(autoCreateLeaveBalance);
       }
     }
+  }
+
+  @Cron('0 0 31 12 *', { timeZone: 'Asia/Colombo' })
+  async renewLeaveBlance() {
+    const balance =
+      await this.employeeLeaveBalanceRepository.getAllEmployeeLeaveBalance();
+    if (balance.length !== 0) {
+      const deleted =
+        await this.employeeLeaveBalanceRepository.deleteAllLeaveBalances();
+      this.logger.log(`renew leave balance`);
+      //console.log('table is empty');
+      const allLeaveAllocationToRole =
+        await this.leaveAllocateRepository.getAllActiveLeaveAllocation();
+      for (const leaveAllocation of allLeaveAllocationToRole) {
+        //console.log(leaveAllocation);
+        const jobRole = await this.employeeJobRole.findByJobRoleInId(
+          leaveAllocation.jobRoleId,
+        );
+        //console.log('jobRole=', jobRole);
+        const employeeIds: number[] = [];
+
+        for (const jobrole of jobRole) {
+          employeeIds.push(jobrole.employeeId);
+        }
+        const year = new Date().getFullYear();
+        const allocatedDays = leaveAllocation.annualEntitlement;
+        const usedDays = 0;
+
+        const leaveBalanceObj = {
+          employeeId: Number(employeeIds[0]),
+          leaveTypeId: Number(leaveAllocation.leaveTypeId),
+          year,
+          allocatedDays,
+          usedDays,
+          remainingDays: allocatedDays - usedDays,
+        };
+
+        //console.log('leaveBalanceObj=', leaveBalanceObj);
+
+        const autoCreateLeaveBalance =
+          this.employeeLeaveBalanceRepo.create(leaveBalanceObj);
+        await this.employeeLeaveBalanceRepo.save(autoCreateLeaveBalance);
+      }
+    }
   };
 
-  async createLeaveBlanceWhenAllocateLeave(empId : number,leaveTypeId : number){
-    const exist = await this.employeeLeaveBalanceRepository.getAllLeaveBalanceWhereEmpIdAndLeaveTypeId(empId,leaveTypeId);
-    console.log(exist)
+  async createLeaveBlanceWhenAllocateLeave(empId: number, leaveTypeId: number) {
+    const exist =
+      await this.employeeLeaveBalanceRepository.getAllLeaveBalanceWhereEmpIdAndLeaveTypeId(
+        empId,
+        leaveTypeId,
+      );
+    console.log(exist);
   };
 
   async getLeaveBalancesByEmployeeId(
-  employeeId: number,
-): Promise<EmployeeLeaveBalanceView[]> {
-  return this.employeeLeaveBalanceRepository.findLeaveBalancesByEmployeeId(
-    employeeId,
-  );
-}
+    employeeId: number,
+  ): Promise<EmployeeLeaveBalanceView[]> {
+    return this.employeeLeaveBalanceRepository.findLeaveBalancesByEmployeeId(
+      employeeId,
+    );
+  };
+
+  
 }
