@@ -23,8 +23,7 @@ export class JobRoleController {
   constructor(private readonly jobRoleService: JobRoleService) {}
 
   @Get('/leave-type-id-name')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('Manager', 'Hr')
+  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   async getRoleIdAndName() {
     const response = await this.jobRoleService.getRoleIdAndName();

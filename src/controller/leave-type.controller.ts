@@ -73,8 +73,7 @@ export class LeaveTypeController {
   }
 
   @Get('/leave-type-id-name')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('Manager', 'Hr')
+  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   async getLeaveTypeIdAndName() {
     const response = await this.leaveTypeService.getLeaveTypeIdAndName();
