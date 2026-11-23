@@ -105,5 +105,25 @@ export class LeaveRequestService {
     submittedAt: new Date(r.submittedAt).toISOString(),
     cancellationReason: r.cancellationReason,
   }));
-}
+};
+
+async  getAllLeaveRequest(): Promise<CreateLeaveRequestDto[]> {
+   const rows =
+    await this.leaveRequestRepository.getAllLeaveRequest();
+      return rows.map((r) => ({
+    requestNo: r.requestNo,
+    employeeId: Number(r.employeeId),
+    leaveTypeId: Number(r.leaveTypeId),
+    jobRoleId: Number(r.jobRoleId),
+    fromDate: new Date(r.fromDate).toISOString().split('T')[0],
+    toDate: new Date(r.toDate).toISOString().split('T')[0],
+    totalDays: r.totalDays,
+    reason: r.reason,
+    status: r.status,
+    submittedAt: new Date(r.submittedAt).toISOString(),
+    cancellationReason: r.cancellationReason,
+  }));
+};
+
+
 }

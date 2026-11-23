@@ -55,5 +55,20 @@ export class LeaveRequestController {
     const empId=req.user.empId
     const response = await this.leaveRequestService.getAllLeaveRequestByEmployeeId (empId);
     return new ResponseUtil(200, 'Fetch All  Leave request by employee', response);
+  } 
+  
+  @Get('/all')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('Manager', 'Hr')
+  @HttpCode(HttpStatus.OK)
+  async getAllLeaveRequest(): Promise<ResponseUtil> {
+    const response = await this.leaveRequestService.getAllLeaveRequest();
+    return new ResponseUtil(
+      200,
+      'Fetch All Leave Request Successfully',
+      response,
+    );
   }
+
+  
 }

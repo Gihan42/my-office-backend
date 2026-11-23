@@ -16,7 +16,14 @@ export class LeaveRequestRepository {
     return row.length > 0 ? row[0] : null;
   }
 
-  async getAllLeaveRequestByEmployeeId (empId:number):Promise<LeaveRequest[]>{
-    return await this.dataSource.query(`SELECT * FROM leave_request WHERE "employeeId" =$1`,[empId])
+  async getAllLeaveRequestByEmployeeId(empId: number): Promise<LeaveRequest[]> {
+    return await this.dataSource.query(
+      `SELECT * FROM leave_request WHERE "employeeId" =$1`,
+      [empId],
+    );
+  }
+
+  async getAllLeaveRequest(): Promise<LeaveRequest[]> {
+    return await this.dataSource.query(`SELECT * FROM leave_request`);
   }
 }
