@@ -26,4 +26,9 @@ export class LeaveRequestRepository {
   async getAllLeaveRequest(): Promise<LeaveRequest[]> {
     return await this.dataSource.query(`SELECT * FROM leave_request`);
   }
+
+  async getCountInPendingStatus():Promise<number>{
+    const count = await this.dataSource.query(`SELECT count(*) FROM leave_request WHERE status ='Pending'`)
+    return count;
+  }
 }

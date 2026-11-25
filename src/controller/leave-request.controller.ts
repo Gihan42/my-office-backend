@@ -45,18 +45,27 @@ export class LeaveRequestController {
       id,
       cancellationReason,
     );
-    return new ResponseUtil(201, 'Canceled  Leave request Successfully', response);
+    return new ResponseUtil(
+      201,
+      'Canceled  Leave request Successfully',
+      response,
+    );
   }
 
   @Get('/byEmpId')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @HttpCode(HttpStatus.OK)
   async getAllRequestByEmployeeId(@Req() req: any): Promise<ResponseUtil> {
-    const empId=req.user.empId
-    const response = await this.leaveRequestService.getAllLeaveRequestByEmployeeId (empId);
-    return new ResponseUtil(200, 'Fetch All  Leave request by employee', response);
-  } 
-  
+    const empId = req.user.empId;
+    const response =
+      await this.leaveRequestService.getAllLeaveRequestByEmployeeId(empId);
+    return new ResponseUtil(
+      200,
+      'Fetch All  Leave request by employee',
+      response,
+    );
+  }
+
   @Get('/all')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('Manager', 'Hr')
@@ -70,5 +79,17 @@ export class LeaveRequestController {
     );
   }
 
-  
+  @Get('/count/pending')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('Manager', 'Hr')
+  @HttpCode(HttpStatus.OK)
+  async getCountInPendingStatusInLeaveRequest(): Promise<ResponseUtil> {
+    const response =
+      await this.leaveRequestService.getCountInPendingStatusInLeaveRequest();
+    return new ResponseUtil(
+      200,
+      'Count in Pending Status of Leave Request',
+      response,
+    );
+  }
 }
