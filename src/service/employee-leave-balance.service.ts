@@ -14,6 +14,7 @@ import { EmployeeJobRoleRepository } from '../repository/employee-job-role-repos
 import { LeaveAllocateRepository } from '../repository/leave-allocate.repository';
 import { LeaveTypeRepository } from '../repository/leave-type.repository';
 import { EmployeeLeaveBalanceView } from '../repository/interface/employee-leave-balance-view.interface';
+import { CreateEmployeeLeaveBalanceDto } from '../dto/employee-leave-balance/create-employee-leave-balance.dto';
 @Injectable()
 export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
   private readonly logger = new Logger(EmployeeLeaveBalanceService.name);
@@ -33,6 +34,38 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
       await this.allocateLeaveBalancesWhenRunAplication();
     } catch (error) {
       this.logger.error('Initial leave balance allocation failed', error);
+    }
+  }
+
+  async createLeaveBalanceWhenAllocateNewLeaveToRole(
+    employeeId: number,
+    leaveTypeId: number,
+    totalDays: number,
+  ): Promise<boolean> {
+    const exisitLeaveBalance =
+      await this.employeeLeaveBalanceRepository.getAllLeaveBalanceWhereEmpIdAndLeaveTypeId(
+        employeeId,
+        leaveTypeId,
+      );
+    if (!exisitLeaveBalance) {
+      const year = new Date().getFullYear();
+      const allocatedDays = totalDays;
+      const usedDays = 0;
+
+      const leaveBalanceObj = {
+        employeeId: employeeId,
+        leaveTypeId: leaveTypeId,
+        year,
+        allocatedDays,
+        usedDays,
+        remainingDays: allocatedDays - usedDays,
+      };
+      const autoCreateLeaveBalance =
+        this.employeeLeaveBalanceRepo.create(leaveBalanceObj);
+      await this.employeeLeaveBalanceRepo.save(autoCreateLeaveBalance);
+      return true;
+    } else {
+      return false;
     }
   }
 
@@ -119,7 +152,7 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
         await this.employeeLeaveBalanceRepo.save(autoCreateLeaveBalance);
       }
     }
-  };
+  }
 
   async createLeaveBlanceWhenAllocateLeave(empId: number, leaveTypeId: number) {
     const exist =
@@ -128,7 +161,7 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
         leaveTypeId,
       );
     console.log(exist);
-  };
+  }
 
   async getLeaveBalancesByEmployeeId(
     employeeId: number,
@@ -136,7 +169,5 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
     return this.employeeLeaveBalanceRepository.findLeaveBalancesByEmployeeId(
       employeeId,
     );
-  };
-
-  
+  }
 }

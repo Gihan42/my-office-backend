@@ -24,11 +24,22 @@ export class EmployeeJobRoleRepository {
     return row[0] ?? null;
   }
 
-   async findByJobRoleInId(id: string): Promise<EmployeeJobRole[]> {
-  return this.dataSource.query(
-    `SELECT * FROM employee_job_role
+  async findByJobRoleInId(id: string): Promise<EmployeeJobRole[]> {
+    return this.dataSource.query(
+      `SELECT * FROM employee_job_role
      WHERE "jobRoleId" = $1`,
-    [id],
+      [id],
+    );
+  }
+
+  async getEmployeeByJobRole(jobRoleId: number) {
+  return this.dataSource.query(
+    `SELECT ejr.*
+     FROM employee_job_role ejr
+     INNER JOIN job_role jr ON jr."id" = ejr."jobRoleId"
+     WHERE ejr."jobRoleId" = $1
+       AND jr."status" = true`,
+    [jobRoleId],
   );
 }
 }

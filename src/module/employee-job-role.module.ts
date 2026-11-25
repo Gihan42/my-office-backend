@@ -8,7 +8,7 @@ import { JobRoleRepository } from '../repository/job-role.repository';
 
 @Module({
   imports: [TypeOrmModule.forFeature([EmployeeJobRole,JobRole])],
-  exports: [TypeOrmModule,EmployeeJobRoleService],
+  exports: [TypeOrmModule,EmployeeJobRoleService,EmployeeJobRoleRepository],
   providers:[EmployeeJobRoleRepository,EmployeeJobRoleService,JobRoleRepository]
 })
 export class EmployeeJobRoleModule {}
