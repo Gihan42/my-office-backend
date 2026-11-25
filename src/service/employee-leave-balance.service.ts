@@ -36,6 +36,64 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
       this.logger.error('Initial leave balance allocation failed', error);
     }
   }
+  async updateLeaveBalanceWhenAllocateNewLeaveToRole(
+    employeeId: number,
+    leaveTypeId: number,
+    totalDays: number,
+  ): Promise<boolean> {
+    const exisitLeaveBalance =
+      await this.employeeLeaveBalanceRepository.getAllLeaveBalanceWhereEmpIdAndLeaveTypeId(
+        employeeId,
+        leaveTypeId,
+      );
+    if (!exisitLeaveBalance) {
+      return false;
+    } else {
+      exisitLeaveBalance.allocatedDays = totalDays;
+      exisitLeaveBalance.updatedAt = new Date();
+      exisitLeaveBalance.remainingDays =
+        totalDays - exisitLeaveBalance.usedDays;
+
+      await this.employeeLeaveBalanceRepo.save(exisitLeaveBalance);
+      return true;
+    }
+  };
+
+  async updateLeaveBalanceWhenInactiveAllocateNewLeaveToRole(
+    employeeId: number,
+    leaveTypeId: number,
+  ): Promise<boolean> {
+    const exisitLeaveBalance =
+      await this.employeeLeaveBalanceRepository.getAllLeaveBalanceWhereEmpIdAndLeaveTypeId(
+        employeeId,
+        leaveTypeId,
+      );
+    if (!exisitLeaveBalance) {
+      return false;
+    } else {
+        exisitLeaveBalance.status=false
+      await this.employeeLeaveBalanceRepo.save(exisitLeaveBalance);
+      return true;
+    }
+  }
+
+  async deleteLeaveBalanceWhenInactiveAllocateNewLeaveToRole(
+    employeeId: number,
+    leaveTypeId: number,
+  ): Promise<boolean> {
+    const exisitLeaveBalance =
+      await this.employeeLeaveBalanceRepository.getAllLeaveBalanceWhereEmpIdAndLeaveTypeId(
+        employeeId,
+        leaveTypeId,
+      );
+    if (!exisitLeaveBalance) {
+      return false;
+    } else {
+
+      await this.employeeLeaveBalanceRepo.delete(exisitLeaveBalance.id);
+      return true;
+    }
+  }
 
   async createLeaveBalanceWhenAllocateNewLeaveToRole(
     employeeId: number,
@@ -68,6 +126,7 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
       return false;
     }
   }
+
 
   async allocateLeaveBalancesWhenRunAplication() {
     //console.log('api is work');
