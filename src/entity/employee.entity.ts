@@ -11,6 +11,8 @@ import { UserSystemRole } from './user-system-role.entity';
 import { EmployeeLeaveBalance } from './employee-leave-balance.entity';
 import { LeaveRequest } from './leave-request.entity';
 import { LeaveApproval } from './leave-approval.entity';
+import { Department } from './department.entity';
+import { ManyToOne, JoinColumn } from 'typeorm';
 
 @Entity('employee')
 export class Employee {
@@ -76,4 +78,13 @@ export class Employee {
 
   @OneToMany(() => LeaveApproval, (la) => la.actionByEmployee)
   leaveApprovals: LeaveApproval[];
+   @Column({ type: 'bigint', nullable: true })
+  departmentId: number;
+
+  @ManyToOne(() => Department, (d) => d.employees, {
+    onDelete: 'SET NULL',
+    nullable: true,
+  })
+  @JoinColumn({ name: 'departmentId' })
+  department: Department;
 }

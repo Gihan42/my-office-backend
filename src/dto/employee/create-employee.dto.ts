@@ -63,5 +63,9 @@ export class CreateEmployeeDto {
   @IsBoolean()
   @AutoMap()
   @IsOptional()
-  googleAccount: boolean
+  googleAccount: boolean;
+
+  @IsBoolean()
+  @AutoMap()
+  departmentId?: number;
 }

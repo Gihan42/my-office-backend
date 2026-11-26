@@ -19,6 +19,7 @@ import { JwtUtil } from '../util/jwt.util';
 import { AuthenticationRequestDTO } from '../dto/authentication-request/crete-authentication.dto';
 import { UnauthorizedException } from '@nestjs/common';
 import { FirebaseAdminService } from '../firebase/firebase-admin.service';
+import { DepartmentRepository } from '../repository/departmentrepository';
 
 @Injectable()
 export class EmployeeService {
@@ -30,6 +31,7 @@ export class EmployeeService {
     private readonly employeeJobRoleService: EmployeeJobRoleService,
     private readonly jwttil: JwtUtil,
     private readonly firebaseAdmin: FirebaseAdminService,
+    private readonly departmentRepository: DepartmentRepository,
   ) {}
 
   async findEmployeeByEmail(email: string): Promise<boolean> {
@@ -53,6 +55,12 @@ export class EmployeeService {
       );
     }
 
+    if ((employeeDto.departmentId = 0)) {
+      employeeDto.departmentId = 1;
+    }
+    else{
+       employeeDto.departmentId = await this.findDepartment( employeeDto.departmentId);
+    }
     const employee = this.employeeRepo.create({
       ...employeeDto,
       joinDate: new Date(employeeDto.joinDate),
@@ -231,5 +239,14 @@ export class EmployeeService {
       email: employee.email,
       role: roleName,
     };
+  }
+
+  async findDepartment(id: number): Promise<number> {
+    const department = await this.departmentRepository.findDepartmentById(id);
+    if (!department) {
+      throw new NotFoundException('department not found');
+    } else {
+      return department.id;
+    }
   }
 }
