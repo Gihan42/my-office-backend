@@ -12,7 +12,7 @@ export class DepartmentRepository {
     );
     return department[0] ?? null;
   }
-  async findDepartmentById(id: number) {
+  async findDepartmentById(id: number):Promise<Department|null> {
     const department = await this.dataSource.query(
       `SELECT * FROM department WHERE "id" = $1 AND "status" = true`,
       [id],

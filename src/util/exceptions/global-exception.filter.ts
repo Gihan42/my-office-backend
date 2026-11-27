@@ -97,6 +97,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     }
 
     const msg = exception?.message?.toLowerCase() || '';
+    console.error('Unhandled exception:', exception?.message, exception?.stack);
 
     // Constraint / foreign key
     if (

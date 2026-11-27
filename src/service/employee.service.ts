@@ -54,17 +54,17 @@ export class EmployeeService {
         409,
       );
     }
+    if(!employeeDto.departmentId){
+      throw new NotFoundException('department is empty')
+    }
 
-    if ((employeeDto.departmentId = 0)) {
-      employeeDto.departmentId = 1;
-    }
-    else{
-       employeeDto.departmentId = await this.findDepartment( employeeDto.departmentId);
-    }
+    employeeDto.departmentId = await this.findDepartment( employeeDto.departmentId);
+    
     const employee = this.employeeRepo.create({
       ...employeeDto,
       joinDate: new Date(employeeDto.joinDate),
       password: await bcrypt.hash(employeeDto.password, 10),
+      googleAccount: employeeDto.googleAccount ?? false,
     });
     const role = await this.jobRoleService.findJobRoleByRoleName(
       RoleName.EMPLOYEE,
