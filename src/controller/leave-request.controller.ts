@@ -107,4 +107,15 @@ export class LeaveRequestController {
     );
     return new ResponseUtil(200, 'Department Employee Leave Summary', response);
   }
-}
+  
+  @Get('all-details')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('Manager', 'Hr')
+  @HttpCode(HttpStatus.OK)
+  async getAllLeaveRequestDetails(): Promise<ResponseUtil> {
+    const response = await this.leaveRequestService.getAllLeaveRequestDetails();
+    return new ResponseUtil(200, 'All Leave Request Details', response);
+  }
+
+  }
+

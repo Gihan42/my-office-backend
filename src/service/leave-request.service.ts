@@ -11,6 +11,7 @@ import { CustomAlreadyExistException } from '../util/exceptions/custom-exception
 import { LeaveRequestStatus } from '../entity/enum/leave-request-status';
 import {DepartmentLeaveSummary} from '../repository/interface/department-leave.interface'
 import { DepartmentLeaveGroup } from '../repository/interface/department-leave-group.interface';
+import { LeaveRequestDetails } from '../repository/interface/leave-request-details.interface';
 @Injectable()
 export class LeaveRequestService {
   constructor(
@@ -174,6 +175,10 @@ export class LeaveRequestService {
   }
 
   return [...map.values()];
+}
+
+async getAllLeaveRequestDetails():Promise<LeaveRequestDetails[]>{
+  return await this.leaveRequestRepository.getAllLeaveRequestDetails();
 }
   
 }
