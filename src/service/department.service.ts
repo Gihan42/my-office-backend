@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { Department } from '../entity/department.entity';
-import { DepartmentRepository } from '../repository/departmentrepository';
+import { DepartmentRepository } from '../repository/department.repository';
 import { CreateDepartmentDto } from '../dto/department/create-department.dto';
 import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -81,4 +81,6 @@ export class DepartmentService {
       excludeExtraneousValues: true,
     });
   }
+
+
 }

@@ -92,4 +92,19 @@ export class LeaveRequestController {
       response,
     );
   }
+
+  @Get('department-employee-leaves')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('Manager', 'Hr')
+  @HttpCode(HttpStatus.OK)
+  async getDepartmentEmployeeLeaves(
+    @Query('fromDate') fromDate: string,
+    @Query('toDate') toDate: string,
+  ): Promise<ResponseUtil> {
+    const response = await this.leaveRequestService.getDepartmentEmployeeLeaves(
+      fromDate,
+      toDate,
+    );
+    return new ResponseUtil(200, 'Department Employee Leave Summary', response);
+  }
 }

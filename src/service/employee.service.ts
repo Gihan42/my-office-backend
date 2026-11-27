@@ -19,7 +19,7 @@ import { JwtUtil } from '../util/jwt.util';
 import { AuthenticationRequestDTO } from '../dto/authentication-request/crete-authentication.dto';
 import { UnauthorizedException } from '@nestjs/common';
 import { FirebaseAdminService } from '../firebase/firebase-admin.service';
-import { DepartmentRepository } from '../repository/departmentrepository';
+import { DepartmentRepository } from '../repository/department.repository';
 
 @Injectable()
 export class EmployeeService {

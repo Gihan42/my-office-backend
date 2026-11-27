@@ -10,7 +10,7 @@ import { JobRoleModule, } from '../module/job-role.module';
 import { EmployeeJobRoleModule } from './employee-job-role.module';
 import { JwtUtil } from '../util/jwt.util';
 import {FirebaseAdminService} from '../firebase/firebase-admin.service'
-import { DepartmentRepository } from '../repository/departmentrepository';
+import { DepartmentRepository } from '../repository/department.repository';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Employee]),JobRoleModule,EmployeeJobRoleModule],

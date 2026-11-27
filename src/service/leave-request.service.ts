@@ -9,7 +9,8 @@ import { LeaveRequestRepository } from '../repository/leave-request.repository';
 import { CreateLeaveRequestDto } from '../dto/leave-request/create-leave-request.dto';
 import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception';
 import { LeaveRequestStatus } from '../entity/enum/leave-request-status';
-
+import {DepartmentLeaveSummary} from '../repository/interface/department-leave.interface'
+import { DepartmentLeaveGroup } from '../repository/interface/department-leave-group.interface';
 @Injectable()
 export class LeaveRequestService {
   constructor(
@@ -127,4 +128,52 @@ export class LeaveRequestService {
   async getCountInPendingStatusInLeaveRequest(): Promise<number> {
     return await this.leaveRequestRepository.getCountInPendingStatus();
   }
+ async getDepartmentEmployeeLeaves(
+  fromDate: string,
+  toDate: string,
+): Promise<DepartmentLeaveGroup[]> {
+  const now = new Date();
+  const from =
+    fromDate ??
+    new Date(now.getFullYear(), now.getMonth(), 1).toLocaleDateString('en-CA');
+  const to =
+    toDate ??
+    new Date(now.getFullYear(), now.getMonth() + 1, 0).toLocaleDateString('en-CA');
+
+  const rows = await this.leaveRequestRepository.getDepartmentEmployeeLeaves(
+    from,
+    to,
+    LeaveRequestStatus.APPROVED,
+  );
+
+  const map = new Map<string, DepartmentLeaveGroup>();
+
+  for (const r of rows) {
+    const key = String(r.departmentId ?? 'none');
+
+    if (!map.has(key)) {
+      map.set(key, {
+        departmentId: r.departmentId ? Number(r.departmentId) : null,
+        departmentName: r.departmentName,
+        totalLeaveDays: 0,
+        employees: [],
+      });
+    }
+
+    const group = map.get(key)!;
+    const days = Number(r.totalLeaveDays);
+
+    group.totalLeaveDays += days;
+    group.employees.push({
+      employeeId: Number(r.employeeId),
+      employeeCode: r.employeeCode,
+      fullName: r.fullName,
+      leaveRequestCount: Number(r.leaveRequestCount),
+      totalLeaveDays: days,
+    });
+  }
+
+  return [...map.values()];
+}
+  
 }
