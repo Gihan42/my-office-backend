@@ -144,7 +144,6 @@ export class LeaveRequestService {
   const rows = await this.leaveRequestRepository.getDepartmentEmployeeLeaves(
     from,
     to,
-    LeaveRequestStatus.APPROVED,
   );
 
   const map = new Map<string, DepartmentLeaveGroup>();

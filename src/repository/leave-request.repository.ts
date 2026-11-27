@@ -39,7 +39,6 @@ export class LeaveRequestRepository {
   async getDepartmentEmployeeLeaves(
     fromDate: string,
     toDate: string,
-    status: string,
   ): Promise<DepartmentLeaveSummary[]> {
     return this.dataSource.query(
       `SELECT
@@ -56,13 +55,12 @@ export class LeaveRequestRepository {
      FROM leave_request lr
      INNER JOIN employee e        ON e."id" = lr."employeeId"
      LEFT JOIN  department dep    ON dep."id" = e."departmentId"
-     WHERE lr."status" = $3
-       AND lr."cancelledAt" IS NULL
+     WHERE lr."cancelledAt" IS NULL
        AND lr."fromDate"::date <= $2::date
        AND lr."toDate"::date   >= $1::date
      GROUP BY dep."id", dep."departmentName", e."id", e."employeeId", e."fullName"
      ORDER BY "departmentName", "fullName"`,
-      [fromDate, toDate, status],
+      [fromDate, toDate],
     );
   }
 
