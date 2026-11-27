@@ -1,8 +1,10 @@
 export interface LeaveRequestDetails {
+  empId:number
   employeeId: string;       
   employeeName: string;
   jobRole: string;
   departmentName: string | null;
+  leaveRequestId:number;
   leaveRequestNo: string;
   leaveType: string;
   fromDate: Date;

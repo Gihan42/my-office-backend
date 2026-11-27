@@ -70,10 +70,12 @@ export class LeaveRequestRepository {
     return await this.dataSource.query(
       `
     SELECT
+    e."id"                   AS "empId",    
     e."employeeId"            AS "employeeId",
     e."fullName"              AS "employeeName",
     jr."roleName"          AS "jobRole",
-    d."departmentName"        AS "departmentName",
+    d."departmentName"        AS "departmequestId",
+    lr."id"                   AS "leaveRequestId",
     lr."requestNo"            AS "leaveRequestNo",
     lt."leaveTypeName"        AS "leaveType",
     lr."fromDate"             AS "fromDate",

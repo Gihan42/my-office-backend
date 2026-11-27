@@ -33,7 +33,7 @@ export class LeaveRequestController {
     return new ResponseUtil(201, 'Created Leaveuest Successfully', response);
   }
 
-  @Patch('/canceld')
+  @Patch('/canceled')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('Manager', 'Hr')
   @HttpCode(HttpStatus.OK)
