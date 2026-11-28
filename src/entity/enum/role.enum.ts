@@ -6,5 +6,6 @@ DESIGNER='Designer',
 TESTER='Tester',
 PROJECT_MANAGER='Project_Manager',
 EMPLOYEE='Employee',
-HR='Hr'
+HR='Hr',
+ARCHITECTURE ='Architecture' 
 }
