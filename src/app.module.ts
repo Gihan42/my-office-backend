@@ -17,6 +17,8 @@ import { AutomapperModule } from '@automapper/nestjs';
 import { classes } from '@automapper/classes';
 import { ScheduleModule } from '@nestjs/schedule';
 import { DepartmentModules } from './module/department.module';
+import { MailModule } from './module/mail.module';
+import { AuthModule } from './module/auth.module';
 
 @Module({
   imports: [
@@ -53,7 +55,9 @@ import { DepartmentModules } from './module/department.module';
     EmployeeLeaveBalanceModule,
     LeaveRequestModule,
     LeaveApprovalModule,
-    DepartmentModules
+    DepartmentModules,
+    MailModule,
+    AuthModule
   ],
   controllers: [AppController],
   providers: [AppService],
