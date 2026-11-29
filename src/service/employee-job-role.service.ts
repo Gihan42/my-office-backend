@@ -6,7 +6,8 @@ import { JobRoleRepository } from '../repository/job-role.repository';
 import { EmployeeJobRoleRepository } from '../repository/employee-job-role-repository';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateEmployeeJobRoleDto } from '../dto/employee-job-role/create-employee-job-role.dto';
-
+import { EmployeeByRole } from '../repository/interface/employee-by-role.interface';
+import { RoleName } from '../entity/enum/role.enum';
 @Injectable()
 export class EmployeeJobRoleService {
   constructor(
@@ -32,7 +33,7 @@ export class EmployeeJobRoleService {
     if (!empId) {
       throw new NotFoundException('not asigned empId');
     }
-    
+
     const employeeJobRole =
       await this.employeeJobRoleRepository.findJobRoleByEmpId(empId);
 
@@ -47,5 +48,32 @@ export class EmployeeJobRoleService {
     }
 
     return { id: employeeJobRole.employeeId, roleName: jobRole[0].roleName };
+  }
+
+  async getEmployeesByJobRoles(): Promise<EmployeeByRole[]> {
+    const jobRoles = await this.jobRoleRepository.getJobRoleNameAndId();
+    if (!jobRoles || jobRoles.length === 0) {
+      throw new NotFoundException('Job roles not found');
+    }
+
+    const allowedRoles: string[] = [
+      RoleName.MANAGER,
+      RoleName.TECHLEAD,
+      RoleName.DEVELOPER,
+      RoleName.DESIGNER,
+      RoleName.TESTER,
+      RoleName.PROJECT_MANAGER,
+      RoleName.ARCHITECTURE,
+    ];
+
+    const jobRoleIds = jobRoles
+      .filter((jr) => allowedRoles.includes(jr.jobRole))
+      .map((jr) => Number(jr.id));
+
+    if (jobRoleIds.length === 0) {
+      return [];
+    }
+
+    return this.employeeJobRoleRepository.getEmployeesByJobRoles(jobRoleIds);
   }
 }

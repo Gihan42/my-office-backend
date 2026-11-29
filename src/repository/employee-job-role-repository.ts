@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { EmployeeJobRole } from '../../src/entity/employee-job-role.entity';
+import {EmployeeByRole} from '../repository/interface/employee-by-role.interface'
+
 @Injectable()
 export class EmployeeJobRoleRepository {
   constructor(private readonly dataSource: DataSource) {}
@@ -41,5 +43,34 @@ export class EmployeeJobRoleRepository {
        AND jr."status" = true`,
     [jobRoleId],
   );
+};
+
+async getEmployeesByJobRoles(jobRoleIds: number[]): Promise<EmployeeByRole[]> {
+  if (!jobRoleIds?.length) return [];
+
+  const rows = await this.dataSource.query(
+    `SELECT DISTINCT
+       e."id"        AS "id",
+       e."employeeId" AS "employeeId",
+       e."fullName"  AS "fullName",
+       e."email"     AS "email",
+       jr."id"       AS "jobRoleId",
+       jr."roleName" AS "roleName"
+     FROM employee_job_role ejr
+     INNER JOIN employee e ON e."id" = ejr."employeeId"
+     INNER JOIN job_role jr ON jr."id" = ejr."jobRoleId"
+     WHERE ejr."jobRoleId" = ANY($1::bigint[])
+       AND ejr."currentRole" = true
+       AND e."status" = true
+       AND jr."status" = true
+     ORDER BY e."fullName" ASC`,
+    [jobRoleIds],
+  );
+
+  return rows.map((r: any) => ({
+    ...r,
+    id: Number(r.id),
+    jobRoleId: Number(r.jobRoleId),
+  }));
 }
 }
