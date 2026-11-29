@@ -20,7 +20,7 @@ import { GoogleAuthDto } from '../dto/authentication-request/google-auth.dto';
 import { JwtAuthGuard } from '../auth-guards/jwt.guard';
 import { Roles } from '../auth-guards/roles.decorator';
 import { RolesGuard } from '../auth-guards/role.guard';
-
+import { RefreshTokenDto } from '../dto/refresh-token.dto';
 @Controller('employee')
 export class EmployeeController {
   constructor(private readonly employeeService: EmployeeService) {}
@@ -78,5 +78,19 @@ export class EmployeeController {
   async googleAuth(@Body() dto: GoogleAuthDto) {
     const data = await this.employeeService.googleAuth(dto.idToken);
     return { data };
+  }
+
+  @Post('/refresh')
+  @HttpCode(HttpStatus.OK)
+  async refresh(@Body() dto: RefreshTokenDto): Promise<ResponseUtil> {
+    const response = await this.employeeService.refreshTokens(dto.refreshToken);
+    return new ResponseUtil(200, 'Token refreshed', response);
+  }
+
+  @Post('/logout')
+  @HttpCode(HttpStatus.OK)
+  async logout(@Body() dto: RefreshTokenDto): Promise<ResponseUtil> {
+    const response = await this.employeeService.logout(dto.refreshToken);
+    return new ResponseUtil(200, 'Logout successful', response);
   }
 }

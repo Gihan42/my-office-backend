@@ -19,6 +19,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { DepartmentModules } from './module/department.module';
 import { MailModule } from './module/mail.module';
 import { AuthModule } from './module/auth.module';
+import { UserCredentionalModule } from './module/user-credential.module';
 
 @Module({
   imports: [
@@ -57,7 +58,8 @@ import { AuthModule } from './module/auth.module';
     LeaveApprovalModule,
     DepartmentModules,
     MailModule,
-    AuthModule
+    AuthModule,
+    UserCredentionalModule
   ],
   controllers: [AppController],
   providers: [AppService],

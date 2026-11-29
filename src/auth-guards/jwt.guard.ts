@@ -21,25 +21,25 @@ export class JwtAuthGuard implements CanActivate {
 
     const token = authHeader.split(' ')[1];
 
+    let payload: any;
     try {
-      if (this.jwtUtil.isRefreshToken(token)) {
-        throw new ForbiddenException(
-          'Refresh token cannot be used as access token',
-        );
-      }
-
-      const decoded = this.jwtUtil.verifyToken(token);
-      request.user = {
-        empId: decoded.id,
-        email: decoded.email || decoded.sub,
-        userId: decoded.sub,
-        role: decoded.type,
-        tokenType: decoded.token_type,
-      };
-
-      return true;
+      payload = this.jwtUtil.verifyToken(token);
     } catch {
       throw new UnauthorizedException('Invalid or expired token');
     }
+
+    
+    if (payload.token_type !== 'access') {
+      throw new UnauthorizedException('Invalid token type');
+    }
+
+    
+    request.user = {
+      id: payload.id,
+      email: payload.email,
+      role: payload.type, 
+    };
+
+    return true;
   }
 }

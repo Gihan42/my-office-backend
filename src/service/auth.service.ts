@@ -9,6 +9,7 @@ import { MailService } from '../service/mail.service';
 import { ResetPasswordDto } from '../dto/change-password/reset-password.dto';
 import { VerifyOtpDto } from '../dto/change-password/verify-otp.dto';
 
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -19,6 +20,8 @@ export class AuthService {
     private readonly otpRepo: Repository<PasswordResetOtp>,
 
     private readonly mailService: MailService,
+
+
   ) {}
 
 

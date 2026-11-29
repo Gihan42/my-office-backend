@@ -20,6 +20,7 @@ import { AuthenticationRequestDTO } from '../dto/authentication-request/crete-au
 import { UnauthorizedException } from '@nestjs/common';
 import { FirebaseAdminService } from '../firebase/firebase-admin.service';
 import { DepartmentRepository } from '../repository/department.repository';
+import { UserCredentionalService } from './user-credentional.service';
 
 @Injectable()
 export class EmployeeService {
@@ -32,116 +33,145 @@ export class EmployeeService {
     private readonly jwttil: JwtUtil,
     private readonly firebaseAdmin: FirebaseAdminService,
     private readonly departmentRepository: DepartmentRepository,
+    private readonly usercredintionalService: UserCredentionalService,
   ) {}
+
+
+
+private async issueTokens(
+  employee: { id: number; email: string },
+  roleName: string,
+): Promise<LoginResponse> {
+  const accessToken = this.jwttil.generateAccessToken(
+    { id: employee.id, email: employee.email },
+    roleName,
+  );
+  const refreshToken = this.jwttil.generateRefreshToken(
+    { email: employee.email },
+    roleName,
+  );
+
+  await this.usercredintionalService.saveRefreshToken(
+    employee.id,
+    employee.email,
+    refreshToken,
+    this.jwttil.getExpiry(refreshToken),
+  );
+
+  return {
+    token: accessToken,
+    refreshToken,
+    email: employee.email,
+    role: roleName,
+  };
+}
+
+async registereEmployee(employeeDto: CreateEmployeeDto): Promise<LoginResponse> {
+  if (!employeeDto.password) {
+    employeeDto.password = employeeDto.email.split('@')[0];
+  }
+
+  if (await this.findEmployeeByEmail(employeeDto.email)) {
+    throw new CustomAlreadyExistException(
+      'employee already register by this email',
+      '',
+      409,
+    );
+  }
+  if (!employeeDto.departmentId) {
+    throw new NotFoundException('department is empty');
+  }
+
+  employeeDto.departmentId = await this.findDepartment(employeeDto.departmentId);
+
+  const employee = this.employeeRepo.create({
+    ...employeeDto,
+    joinDate: new Date(employeeDto.joinDate),
+    password: await bcrypt.hash(employeeDto.password, 10),
+    googleAccount: employeeDto.googleAccount ?? false,
+  });
+
+  const role = await this.jobRoleService.findJobRoleByRoleName(RoleName.EMPLOYEE);
+  const savedEmployee = await this.employeeRepo.save(employee);
+
+  await this.employeeJobRoleService.createEmployeeJobRole({
+    employeeId: savedEmployee.id,
+    jobRoleId: role.id,
+    startDate: new Date().toISOString(),
+  });
+
+  return this.issueTokens(savedEmployee, role.roleName);
+}
+
+async loginUser(dto: AuthenticationRequestDTO): Promise<LoginResponse> {
+  if (!dto.email) {
+    throw new UnauthorizedException('User has no email assigned');
+  }
+  if (!dto.password) {
+    throw new UnauthorizedException('User has no email password');
+  }
+
+  const savedEmployee = await this.employeeRepository.employeeFindByEmail(dto.email);
+  if (!savedEmployee) {
+    throw new UnauthorizedException('Invalid user credentials');
+  }
+
+  const isPasswordValid = await bcrypt.compare(dto.password, savedEmployee.password);
+  if (!isPasswordValid) {
+    throw new UnauthorizedException('Invalid user credentials');
+  }
+
+  const role = await this.employeeJobRoleService.findJobRoleByEmployeeId(savedEmployee.id);
+  return this.issueTokens(savedEmployee, role.roleName);
+}
+
+
+async refreshTokens(refreshToken: string): Promise<LoginResponse> {
+
+  try {
+    this.jwttil.verifyRefreshToken(refreshToken);
+  } catch {
+    throw new UnauthorizedException('Invalid or expired refresh token');
+  }
+
+ 
+  const record = await this.usercredintionalService.findByToken(refreshToken);
+  if (!record) {
+    throw new UnauthorizedException('Invalid or expired refresh token');
+  }
+
+
+  if (record.revoked) {
+    await this.usercredintionalService.revokeAllForEmployee(record.employeeId);
+    throw new UnauthorizedException('Refresh token reuse detected, please login again');
+  }
+
+  if (record.expiresAt < new Date()) {
+    throw new UnauthorizedException('Refresh token expired');
+  }
+
+  
+  const employee = await this.employeeRepository.employeeFindByEmail(record.email);
+  if (!employee) {
+    throw new UnauthorizedException('User not found');
+  }
+  const role = await this.employeeJobRoleService.findJobRoleByEmployeeId(employee.id);
+
+  return this.issueTokens(employee, role.roleName);
+}
+
+async logout(refreshToken: string): Promise<string> {
+  await this.usercredintionalService.revokeByToken(refreshToken);
+  return 'logged out';
+}
+
 
   async findEmployeeByEmail(email: string): Promise<boolean> {
     const employee = await this.employeeRepository.employeeFindByEmail(email);
     return employee !== null;
   }
 
-  async registereEmployee(
-    employeeDto: CreateEmployeeDto,
-  ): Promise<LoginResponse> {
-    const defaultPassword = employeeDto.email.split('@')[0];
-    if (employeeDto.password === '' || employeeDto.password === null) {
-      employeeDto.password = defaultPassword;
-    }
 
-    if ((await this.findEmployeeByEmail(employeeDto.email)) == true) {
-      throw new CustomAlreadyExistException(
-        'employee already register by this email',
-        '',
-        409,
-      );
-    }
-    if(!employeeDto.departmentId){
-      throw new NotFoundException('department is empty')
-    }
-
-    employeeDto.departmentId = await this.findDepartment( employeeDto.departmentId);
-    
-    const employee = this.employeeRepo.create({
-      ...employeeDto,
-      joinDate: new Date(employeeDto.joinDate),
-      password: await bcrypt.hash(employeeDto.password, 10),
-      googleAccount: employeeDto.googleAccount ?? false,
-    });
-    const role = await this.jobRoleService.findJobRoleByRoleName(
-      RoleName.EMPLOYEE,
-    );
-    const savedEmployee = await this.employeeRepo.save(employee);
-    const employeJobRoleDto: CreateEmployeeJobRoleDto = {
-      employeeId: savedEmployee.id,
-      jobRoleId: role.id,
-      startDate: new Date().toISOString(),
-    };
-    await this.employeeJobRoleService.createEmployeeJobRole(employeJobRoleDto);
-
-    const accessToken = this.jwttil.generateAccessToken(
-      { id: savedEmployee.id, email: savedEmployee.email },
-      role.roleName,
-    );
-
-    const refreshToken = this.jwttil.generateRefreshToken(
-      { employeeId: savedEmployee.email },
-      role.roleName,
-    );
-    const response: LoginResponse = {
-      token: accessToken,
-      refreshToken: refreshToken,
-      email: savedEmployee.email,
-      role: role.roleName,
-    };
-    return response;
-  }
-
-  async loginUser(dto: AuthenticationRequestDTO): Promise<LoginResponse> {
-    if (!dto.email) {
-      throw new UnauthorizedException('User has no email assigned');
-    }
-    if (!dto.password) {
-      throw new UnauthorizedException('User has no email password');
-    }
-
-    const savedEmployee = await this.employeeRepository.employeeFindByEmail(
-      dto.email,
-    );
-
-    if (!savedEmployee) {
-      throw new UnauthorizedException('Invalid user credentials');
-    }
-
-    const isPasswordValid = await bcrypt.compare(
-      dto.password,
-      savedEmployee.password,
-    );
-
-    if (!isPasswordValid) {
-      throw new UnauthorizedException('Invalid user credentials');
-    }
-
-    const role = await this.employeeJobRoleService.findJobRoleByEmployeeId(
-      savedEmployee.id,
-    );
-
-    const accessToken = this.jwttil.generateAccessToken(
-      { id: savedEmployee.id, email: savedEmployee.email },
-      role.roleName,
-    );
-
-    const refreshToken = this.jwttil.generateRefreshToken(
-      { employeeId: savedEmployee.email },
-      role.roleName,
-    );
-
-    const response: LoginResponse = {
-      token: accessToken,
-      refreshToken: refreshToken,
-      email: savedEmployee.email,
-      role: role.roleName,
-    };
-    return response;
-  }
 
   async findUserByEmailForVerifyAccount(email: string): Promise<boolean> {
     const user = await this.employeeRepository.employeeFindByEmail(email);
@@ -172,7 +202,7 @@ export class EmployeeService {
   }
 
   async googleAuth(idToken: string) {
-    // 1. Firebase token verify
+   
     let decoded;
     try {
       decoded = await this.firebaseAdmin.verifyIdToken(idToken);
@@ -183,7 +213,7 @@ export class EmployeeService {
     const email = decoded.email;
     if (!email) throw new UnauthorizedException('No email in token');
 
-    // 2. Employee innawada balanna, naththam hadanna
+  
     let employee = await this.employeeRepository.employeeFindByEmail(email);
 
     if (!employee) {
@@ -212,7 +242,7 @@ export class EmployeeService {
       );
     }
 
-    // 3. Role eka (employee save wunata passe)
+
     const jobRole = await this.employeeJobRoleService.findJobRoleByEmployeeId(
       employee.id,
     );
@@ -229,7 +259,7 @@ export class EmployeeService {
       roleName,
     );
     const refreshToken = this.jwttil.generateRefreshToken(
-      { employeeId: employee.email },
+      { email: employee.email },
       roleName,
     );
 
