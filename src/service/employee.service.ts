@@ -70,6 +70,9 @@ async registereEmployee(employeeDto: CreateEmployeeDto): Promise<LoginResponse> 
   if (!employeeDto.password) {
     employeeDto.password = employeeDto.email.split('@')[0];
   }
+  if(!employeeDto.employeeId ){
+    employeeDto.employeeId=await this.employeeRepository.generateEmployeeId()
+  }
 
   if (await this.findEmployeeByEmail(employeeDto.email)) {
     throw new CustomAlreadyExistException(

@@ -25,15 +25,7 @@ import { RefreshTokenDto } from '../dto/refresh-token.dto';
 export class EmployeeController {
   constructor(private readonly employeeService: EmployeeService) {}
 
-  @Get('/sample')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('Manager')
-  @HttpCode(HttpStatus.OK)
-  async sampleGet(): Promise<string> {
-    console.log('awa');
-    return 'ok';
-  }
-
+ 
   @Post('/register')
   @HttpCode(HttpStatus.CREATED)
   async registerEmployee(@Body() dto: CreateEmployeeDto) {
@@ -92,5 +84,7 @@ export class EmployeeController {
   async logout(@Body() dto: RefreshTokenDto): Promise<ResponseUtil> {
     const response = await this.employeeService.logout(dto.refreshToken);
     return new ResponseUtil(200, 'Logout successful', response);
-  }
+  };
+
+  
 }
