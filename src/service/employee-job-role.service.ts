@@ -50,6 +50,25 @@ export class EmployeeJobRoleService {
     return { id: employeeJobRole.employeeId, roleName: jobRole[0].roleName };
   }
 
+  async findCurrentJobRoleIdByEmployeeId(empId: number): Promise<number | null> {
+    if (!empId) {
+      return null;
+    }
+
+    const activeRole =
+      await this.employeeJobRoleRepository.findJobRoleByEmpIdAndStatus(empId);
+    if (activeRole?.jobRoleId != null) {
+      return Number(activeRole.jobRoleId);
+    }
+
+    const roles = await this.employeeJobRoleRepository.findJobRoleByEmpId(empId);
+    if (roles && roles.length > 0 && roles[0].jobRoleId != null) {
+      return Number(roles[0].jobRoleId);
+    }
+
+    return null;
+  }
+
   async getEmployeesByJobRoles(): Promise<EmployeeByRole[]> {
     const jobRoles = await this.jobRoleRepository.getJobRoleNameAndId();
     if (!jobRoles || jobRoles.length === 0) {

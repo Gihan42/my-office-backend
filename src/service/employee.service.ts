@@ -112,12 +112,17 @@ export class EmployeeService {
       startDate: new Date().toISOString(),
     });
 
- 
     //create leave balance related employee id
 
-    const leaveBlance=await this.employeeLeaveBalanceService.createLeaveBalanceWhenRegisterEmployee(savedEmployee.id,role.id);
-    if(!leaveBlance){
-      throw new CustomIllegalArgumentException("failed to vreate leave balance")    
+    const leaveBlance =
+      await this.employeeLeaveBalanceService.createLeaveBalanceWhenRegisterEmployee(
+        savedEmployee.id,
+        role.id,
+      );
+    if (!leaveBlance) {
+      throw new CustomIllegalArgumentException(
+        'failed to vreate leave balance',
+      );
     }
 
     return this.issueTokens(savedEmployee, role.roleName);
@@ -333,7 +338,7 @@ export class EmployeeService {
     }
     await this.employeeRepo.delete(existingEmployee.id);
     return 'Employee deleted successfully';
-  };
+  }
 
   async inactiveEmployee(id: number): Promise<string> {
     const existingEmployee = await this.employeeRepository.employeeFindById(id);
@@ -343,7 +348,9 @@ export class EmployeeService {
 
     // inactive leave balance related employe
     const leaveBalance =
-      await this.employeeLeaveBalanceService.inactiveLeaveBalanceInEmployeeId(id);
+      await this.employeeLeaveBalanceService.inactiveLeaveBalanceInEmployeeId(
+        id,
+      );
     if (!leaveBalance) {
       throw new NotFoundException('cannot find leave balance related employee');
     }
@@ -351,16 +358,20 @@ export class EmployeeService {
 
     const inactiveEmployeeJobRole =
       await this.employeeJobRoleService.inactiveJobRoleInEmployeeId(id);
-    if(!inactiveEmployeeJobRole){
-        throw new NotFoundException('cannot find employee job role related employee')
+    if (!inactiveEmployeeJobRole) {
+      throw new NotFoundException(
+        'cannot find employee job role related employee',
+      );
     }
-    existingEmployee.status=false;
+    existingEmployee.status = false;
     await this.employeeRepo.save(existingEmployee);
-    
-    return 'Employee inactive successfully';
-  };
 
-  async createEmployee(employeeDto: CreateEmployeeDto,roleName:string
+    return 'Employee inactive successfully';
+  }
+
+  async createEmployee(
+    employeeDto: CreateEmployeeDto,
+    roleName: string,
   ): Promise<string> {
     if (!employeeDto.password) {
       employeeDto.password = employeeDto.email.split('@')[0];
@@ -390,9 +401,7 @@ export class EmployeeService {
       password: await bcrypt.hash(employeeDto.password, 10),
       googleAccount: employeeDto.googleAccount ?? false,
     });
-    const role = await this.jobRoleService.findJobRoleByRoleName(
-     roleName,
-    );
+    const role = await this.jobRoleService.findJobRoleByRoleName(roleName);
     const savedEmployee = await this.employeeRepo.save(employee);
 
     await this.employeeJobRoleService.createEmployeeJobRole({
@@ -401,49 +410,70 @@ export class EmployeeService {
       startDate: new Date().toISOString(),
     });
 
- 
     //create leave balance related employee id
 
-    const leaveBlance=await this.employeeLeaveBalanceService.createLeaveBalanceWhenRegisterEmployee(savedEmployee.id,role.id);
-    if(!leaveBlance){
-      throw new CustomIllegalArgumentException("failed to vreate leave balance")    
+    const leaveBlance =
+      await this.employeeLeaveBalanceService.createLeaveBalanceWhenRegisterEmployee(
+        savedEmployee.id,
+        role.id,
+      );
+    if (!leaveBlance) {
+      throw new CustomIllegalArgumentException(
+        'failed to vreate leave balance',
+      );
     }
-    if(!savedEmployee){
-      throw new  CustomBadRequestException("failed to create employee")
+    if (!savedEmployee) {
+      throw new CustomBadRequestException('failed to create employee');
     }
     return 'employee created';
-
-
   }
-  async updateEmployee(id:number,dto:UpdateEmployeeDto,roleName:string):Promise<string>{
+  async updateEmployee(
+    id: number,
+    dto: UpdateEmployeeDto,
+    roleName: string,
+  ): Promise<string> {
     //employee update
-    if(!id){
-        throw new NotFoundException("employee id is not found")
+    if (!id) {
+      throw new NotFoundException('employee id is not found');
     }
     const existing = await this.employeeRepository.employeeFindById(id);
-    if (!existing){
-         throw new NotFoundException("employee is not found given id")
+    if (!existing) {
+      throw new NotFoundException('employee is not found given id');
     }
-    dto.password=existing.password;
-    const update = await this.employeeRepo.update({id},dto);
-    const role = await this.jobRoleService.findJobRoleByRoleName(
-     roleName,
-    );
+    dto.password = existing.password;
+
+    const role = await this.jobRoleService.findJobRoleByRoleName(roleName);
+
+    const { email, nic, employeeId, password, ...rest } = dto;
+    if (Object.keys(rest).length > 0) {
+      await this.employeeRepo.update({ id }, rest);
+    }
     //when employee updated ,update jobrole related employee(deleetd existing employee job role and save new)
-    const updateJobRole=await this.employeeJobRoleService.updateEmployeeJobRoleWhenCreateEmployee({
-      employeeId: existing.id,
-      jobRoleId: role.id,
-      startDate: new Date().toISOString(),
-    });
-    if(!updateJobRole){
-        throw new  CustomIllegalArgumentException("faild to update employee job role")
+    const updateJobRole =
+      await this.employeeJobRoleService.updateEmployeeJobRoleWhenCreateEmployee(
+        {
+          employeeId: existing.id,
+          jobRoleId: role.id,
+          startDate: new Date().toISOString(),
+        },
+      );
+    if (!updateJobRole) {
+      throw new CustomIllegalArgumentException(
+        'faild to update employee job role',
+      );
     }
 
     //when employee updated ,update employee leave balance related job role
-    const updateLeaveBalance=await this.employeeLeaveBalanceService.updateLeaveBalanceWhenRegisterEmployee(existing.id,role.id);
-    if(!updateLeaveBalance){
-        throw new CustomIllegalArgumentException("faild to update employee leave balance")
+    const updateLeaveBalance =
+      await this.employeeLeaveBalanceService.updateLeaveBalanceWhenRegisterEmployee(
+        existing.id,
+        role.id,
+      );
+    if (!updateLeaveBalance) {
+      throw new CustomIllegalArgumentException(
+        'faild to update employee leave balance',
+      );
     }
-    return 'updated'
+    return 'updated';
   }
 }
