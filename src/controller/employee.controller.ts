@@ -138,7 +138,6 @@ export class EmployeeController {
   @Roles('Manager', 'Hr')
   @HttpCode(HttpStatus.OK)
   async getAllEmployee(): Promise<ResponseUtil> {
-    console.log('awa')
     const response = await this.employeeService.getAllEmployee();
     return new ResponseUtil(200, 'get all employee ', response);
   }
