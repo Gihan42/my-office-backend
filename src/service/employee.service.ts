@@ -333,7 +333,7 @@ export class EmployeeService {
     // delete employee job role related employee
     const employeeJobRole =
       await this.employeeJobRoleService.deleteJobRoleInEmployeeId(id);
-    if (!employeeJobRole) {
+    if (employeeJobRole==0) {
       throw new NotFoundException(
         'cannot find employee job role related employee',
       );
@@ -369,12 +369,11 @@ export class EmployeeService {
 
     const inactiveEmployeeJobRole =
       await this.employeeJobRoleService.inactiveJobRoleInEmployeeId(id);
-    if (!inactiveEmployeeJobRole) {
+    if (inactiveEmployeeJobRole==0) {
       throw new NotFoundException(
         'cannot find employee job role related employee',
       );
     }
-
     //inactive user system role 
     const inactiveUserSystemRole =
      await this.userSystemRoleService.inactiveUserSystemRole(existingEmployee.id,inactiveEmployeeJobRole);
@@ -429,7 +428,7 @@ export class EmployeeService {
       employeeId:savedEmployee.id,
       systemRoleId:role.id,
       assignedAt: new Date().toISOString(),
-      active:true
+      status:true
     });
 
     if(!userSystemRole){
@@ -486,7 +485,7 @@ export class EmployeeService {
       systemRoleId:role.id,
       assignedAt: '',
       revokedAt:new Date().toISOString(),
-      active:true
+      status:true
     });
 
     if(!userSystemRole){

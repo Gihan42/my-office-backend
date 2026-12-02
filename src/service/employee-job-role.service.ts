@@ -132,8 +132,7 @@ export class EmployeeJobRoleService {
       data.updatedAt = new Date();
     }
     const inactive = await this.employeeJobRoleRepo.save(employeJobRole);
-
-    return inactive.jobRoleId;
+    return inactive[0].jobRoleId;
   }
 
   async updateEmployeeJobRoleWhenCreateEmployee(

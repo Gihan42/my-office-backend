@@ -256,12 +256,12 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
     const leaveBalance =
       await this.employeeLeaveBalanceRepository.getAllLeaveBalanceByEmployeeId(
         id,
-      );
+      );    
     for (const data of leaveBalance) {
       const leaveBalance =
         await this.employeeLeaveBalanceRepository.findLeaveBalanceById(data.id);
       if (!leaveBalance) {
-        return false;
+        throw new NotFoundException('leave balance not found')
       }
       leaveBalance.status = false;
       await this.employeeLeaveBalanceRepo.save(leaveBalance);

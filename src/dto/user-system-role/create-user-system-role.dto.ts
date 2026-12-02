@@ -21,5 +21,5 @@ export class CreateUserSystemRoleDto {
 
   @IsBoolean()
   @IsOptional()
-  active?: boolean;
+  status?: boolean;
 }

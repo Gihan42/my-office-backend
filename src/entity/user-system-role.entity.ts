@@ -26,7 +26,7 @@ export class UserSystemRole {
   revokedAt: Date;
 
   @Column({ type: 'boolean', default: true })
-  active: boolean;
+  status: boolean;
 
   @ManyToOne(() => Employee, (e) => e.systemRoles, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'employeeId' })

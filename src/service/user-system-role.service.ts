@@ -1,9 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { UserSystemRoleRepository } from '../repository/user-system-role.repository';
 import { UserSystemRole } from '../entity/user-system-role.entity';
 import { CreateUserSystemRoleDto } from '../dto/user-system-role/create-user-system-role.dto';
+import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception';
 
 @Injectable()
 export class UserSystemRoleService {
@@ -21,7 +22,7 @@ export class UserSystemRoleService {
       systemRole: { id: dto.systemRoleId },
       assignedAt: new Date(dto.assignedAt),
       revokedAt: dto.revokedAt ? new Date(dto.revokedAt) : undefined,
-      active: dto.active ?? true,
+      status: dto.status ?? true,
     });
 
     await this.userSystemRoleRepo.save(userSystemRole);
@@ -49,7 +50,7 @@ export class UserSystemRoleService {
       systemRole: { id: dto.systemRoleId },
       assignedAt: assignedAt,
       revokedAt: dto.revokedAt ? new Date(dto.revokedAt) : undefined,
-      active: dto.active ?? true,
+      status: dto.status ?? true,
     });
 
     await this.userSystemRoleRepo.save(userSystemRole);
@@ -60,17 +61,16 @@ export class UserSystemRoleService {
     employeeId: number,
     roleId: number,
   ): Promise<boolean> {
+    if(!employeeId || !roleId){
+        throw new NotFoundException("employeeid or role id not found")
+    }
     const existingUserSystemRole =
       await this.userSystemRoleRepoSitory.getUserSystemRoleByEmployeeIdAndRoleId(
         employeeId,
         roleId,
       );
-
-    if (existingUserSystemRole.length > 0) {
-      throw new Error('User system role already exists');
-    }
     for (const data of existingUserSystemRole) {
-      data.active = false;
+      data.status = false;
       this.userSystemRoleRepo.save(data);
     }
 
