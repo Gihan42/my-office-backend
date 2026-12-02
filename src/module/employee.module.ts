@@ -15,11 +15,13 @@ import { UserCredentionalService } from '../service/user-credentional.service';
 import { UserCredentionalModule } from './user-credential.module';
 import { EmployeeLeaveBalance } from '../entity/employee-leave-balance.entity';
 import { EmployeeLeaveBalanceModule } from './employee-leave-balance.module';
+import {UserSystemRoleService} from '../service/user-system-role.service';
+import { UserSystemRoleModule } from './user-system-role.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Employee]),JobRoleModule,EmployeeJobRoleModule, UserCredentionalModule,EmployeeLeaveBalanceModule],
+  imports: [TypeOrmModule.forFeature([Employee]),JobRoleModule,EmployeeJobRoleModule, UserCredentionalModule,EmployeeLeaveBalanceModule,UserSystemRoleModule],
   exports: [TypeOrmModule],
   controllers: [EmployeeController],
-  providers:[EmployeeRepository,EmployeeService,JwtUtil,FirebaseAdminService,DepartmentRepository,]
+  providers:[EmployeeRepository,EmployeeService,JwtUtil,FirebaseAdminService,DepartmentRepository]
 })
 export class EmployeeModule {}

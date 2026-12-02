@@ -273,7 +273,6 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
     employeeId: number,
     roleId: number,
   ): Promise<boolean> {
-    console.log('awa')
     if (!employeeId) {
       throw new NotFoundException('employee id not found');
     }

@@ -50,7 +50,9 @@ export class EmployeeJobRoleService {
     return { id: employeeJobRole.employeeId, roleName: jobRole[0].roleName };
   }
 
-  async findCurrentJobRoleIdByEmployeeId(empId: number): Promise<number | null> {
+  async findCurrentJobRoleIdByEmployeeId(
+    empId: number,
+  ): Promise<number | null> {
     if (!empId) {
       return null;
     }
@@ -61,7 +63,8 @@ export class EmployeeJobRoleService {
       return Number(activeRole.jobRoleId);
     }
 
-    const roles = await this.employeeJobRoleRepository.findJobRoleByEmpId(empId);
+    const roles =
+      await this.employeeJobRoleRepository.findJobRoleByEmpId(empId);
     if (roles && roles.length > 0 && roles[0].jobRoleId != null) {
       return Number(roles[0].jobRoleId);
     }
@@ -96,20 +99,29 @@ export class EmployeeJobRoleService {
     return this.employeeJobRoleRepository.getEmployeesByJobRoles(jobRoleIds);
   }
 
-  async deleteJobRoleInEmployeeId(id: number): Promise<boolean> {
+  async deleteJobRoleInEmployeeId(id: number): Promise<number> {
     if (!id) {
       throw new NotFoundException('employee id is not found');
     }
-    const employeJobRole =
+
+    const employeeJobRole =
       await this.employeeJobRoleRepository.findJobRoleByEmpId(id);
-    const deleted = await this.employeeJobRoleRepo.delete(employeJobRole.id);
-    if (!deleted) {
-      return true;
+
+    if (!employeeJobRole) {
+      return 0;
     }
-    return true;
+
+    const roleId = Number(employeeJobRole.jobRoleId);
+
+    const deleted = await this.employeeJobRoleRepo.delete(employeeJobRole.id);
+    if (!deleted.affected) {
+      return 0;
+    }
+
+    return roleId;
   }
 
-  async inactiveJobRoleInEmployeeId(id: number): Promise<boolean> {
+  async inactiveJobRoleInEmployeeId(id: number): Promise<number> {
     if (!id) {
       throw new NotFoundException('employee id is not found');
     }
@@ -121,7 +133,7 @@ export class EmployeeJobRoleService {
     }
     const inactive = await this.employeeJobRoleRepo.save(employeJobRole);
 
-    return inactive.length === employeJobRole.length;
+    return inactive.jobRoleId;
   }
 
   async updateEmployeeJobRoleWhenCreateEmployee(
@@ -133,9 +145,9 @@ export class EmployeeJobRoleService {
         employeeJobRoleDto.employeeId,
       );
 
-      for(const data of employeJobRole){
-          await this.employeeJobRoleRepo.delete(data.id);
-      }
+    for (const data of employeJobRole) {
+      await this.employeeJobRoleRepo.delete(data.id);
+    }
     const employeeJobRole = this.employeeJobRoleRepo.create({
       ...employeeJobRoleDto,
     });
