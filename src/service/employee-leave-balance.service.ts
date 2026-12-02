@@ -28,6 +28,7 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
     private readonly leaveAllocateRepository: LeaveAllocateRepository,
     private readonly leaveTypeRepository: LeaveTypeRepository,
     private readonly employeeJobRole: EmployeeJobRoleRepository,
+    private readonly roleLeaveAllocationRepository: LeaveAllocateRepository,
   ) {}
 
   async onApplicationBootstrap() {
@@ -265,6 +266,41 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
       leaveBalance.status = false;
       await this.employeeLeaveBalanceRepo.save(leaveBalance);
     }
+    return true;
+  }
+
+  async createLeaveBalanceWhenRegisterEmployee(
+    employeeId: number,
+    roleId: number,
+  ): Promise<boolean> {
+    console.log('awa')
+    if (!employeeId) {
+      throw new NotFoundException('employee id not found');
+    }
+    if (!roleId) {
+      throw new NotFoundException('role id not found');
+    }
+
+    const leaveAllocationByRole =
+      await this.roleLeaveAllocationRepository.getAllLeaveAllocateByRoleId(
+        roleId,
+      );
+
+    const year = new Date().getFullYear();
+
+    const balances = leaveAllocationByRole.map((data) =>
+      this.employeeLeaveBalanceRepo.create({
+        employeeId,
+        leaveTypeId: data.leaveTypeId,
+        year,
+        allocatedDays: data.annualEntitlement ?? 0,
+        usedDays: 0,
+        remainingDays: data.annualEntitlement ?? 0,
+      }),
+    );
+
+    await this.employeeLeaveBalanceRepo.save(balances);
+
     return true;
   }
 }

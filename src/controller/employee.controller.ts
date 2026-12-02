@@ -11,7 +11,8 @@ import {
   Delete,
   Get,
   Query,
-  Patch,
+  Patch,ParseIntPipe,
+  ParseEnumPipe
 } from '@nestjs/common';
 import { EmployeeService } from '../service/employee.service';
 import { CreateEmployeeDto } from '../dto/employee/create-employee.dto';
@@ -33,6 +34,15 @@ export class EmployeeController {
   @HttpCode(HttpStatus.CREATED)
   async registerEmployee(@Body() dto: CreateEmployeeDto) {
     const empResponse = await this.employeeService.registereEmployee(dto);
+    return new ResponseUtil(201, 'Create Employee', empResponse);
+  }
+
+  @Post('/create/:role')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('Manager', 'Hr')
+  @HttpCode(HttpStatus.CREATED)
+  async createEmployee(@Body() dto: CreateEmployeeDto,@Param('role') role: string) {
+    const empResponse = await this.employeeService.createEmployee(dto,role);
     return new ResponseUtil(201, 'Create Employee', empResponse);
   }
 

@@ -4,8 +4,10 @@ import {
   ArgumentsHost,
   HttpException,
   HttpStatus,
+  Logger,
 } from '@nestjs/common';
 import { Response } from 'express';
+import { QueryFailedError } from 'typeorm';
 import { ResponseUtil } from '../response/response.util';
 
 // Custom exceptions
@@ -20,15 +22,15 @@ import { CustomUnauthorizedException } from './custom-exceptions/custom-unauthor
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(GlobalExceptionFilter.name);
+
   catch(exception: any, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
 
-    let status = HttpStatus.INTERNAL_SERVER_ERROR;
-    const data: any = null;
-
+    // ---------- Nest built-in HttpException (ValidationPipe, NotFoundException, ...) ----------
     if (exception instanceof HttpException) {
-      status = exception.getStatus();
+      const status = exception.getStatus();
       const res = exception.getResponse() as any;
 
       return response
@@ -42,6 +44,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         );
     }
 
+    // ---------- Custom exceptions ----------
     if (exception instanceof CustomAlreadyExistException) {
       return response
         .status(HttpStatus.CONFLICT)
@@ -66,7 +69,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
     if (exception instanceof CustomUnauthorizedException) {
       return response
-        .status(HttpStatus.UNAUTHORIZED)
+        .status(HttpStatus.FORBIDDEN)
         .json(
           new ResponseUtil(403, 'Unauthorized Exception', exception.message),
         );
@@ -85,69 +88,87 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     }
 
     if (exception instanceof CustomIOException) {
+      this.logger.error(exception.message, exception.stack);
       return response
         .status(HttpStatus.INTERNAL_SERVER_ERROR)
         .json(new ResponseUtil(500, 'IO Error', exception.message));
     }
 
     if (exception instanceof CustomNoContentException) {
-      return response
-        .status(HttpStatus.NO_CONTENT)
-        .json(new ResponseUtil(204, 'No Content', exception.message));
+     
+      return response.status(HttpStatus.NO_CONTENT).send();
     }
 
-    const msg = exception?.message?.toLowerCase() || '';
-    console.error('Unhandled exception:', exception?.message, exception?.stack);
+    // ---------- Database errors (PostgreSQL SQLSTATE codes) ----------
+    if (exception instanceof QueryFailedError) {
+      const err = (exception as any).driverError ?? {};
+      const code: string | undefined = err.code;
 
-    // Constraint / foreign key
-    if (
-      msg.includes('constraint') ||
-      msg.includes('foreign key') ||
-      msg.includes('integrity')
-    ) {
-      return response
-        .status(HttpStatus.CONFLICT)
-        .json(
-          new ResponseUtil(
-            409,
-            'Cannot be deleted because it is referenced in another entity',
-            'Delete operation failed',
-          ),
-        );
+      switch (code) {
+        case '23505': {
+          // unique_violation:not log
+          const column = err.detail?.match(/Key \((.+?)\)=/)?.[1];
+          return response
+            .status(HttpStatus.CONFLICT)
+            .json(
+              new ResponseUtil(
+                409,
+                'Duplicate entry',
+                column ? `${column} already exists` : 'Record already exists',
+              ),
+            );
+        }
+
+        case '23503': // foreign_key_violation
+          return response
+            .status(HttpStatus.CONFLICT)
+            .json(
+              new ResponseUtil(
+                409,
+                'Related record conflict',
+                'Referenced record does not exist or is still in use',
+              ),
+            );
+
+        case '23502': // not_null_violation
+          return response
+            .status(HttpStatus.BAD_REQUEST)
+            .json(
+              new ResponseUtil(
+                400,
+                'Required field is missing',
+                err.column ? `${err.column} is required` : 'Invalid field value',
+              ),
+            );
+
+        case '22P02': // invalid_text_representation (wrong type / bad enum)
+          return response
+            .status(HttpStatus.BAD_REQUEST)
+            .json(
+              new ResponseUtil(400, 'Invalid input', 'Invalid value format'),
+            );
+
+        default:
+          // unexpected DB error:
+          this.logger.error(exception.message, exception.stack);
+          return response
+            .status(HttpStatus.INTERNAL_SERVER_ERROR)
+            .json(
+              new ResponseUtil(
+                500,
+                'Database Error',
+                'Database operation failed',
+              ),
+            );
+      }
     }
 
-    // SQL syntax / null / field error
-    if (
-      msg.includes('unknown column') ||
-      msg.includes('syntax error') ||
-      msg.includes('null value')
-    ) {
-      return response
-        .status(HttpStatus.BAD_REQUEST)
-        .json(
-          new ResponseUtil(
-            400,
-            'Invalid SQL or field reference',
-            exception.message,
-          ),
-        );
-    }
-
-    // generic "database" keyword
-    if (msg.includes('database')) {
-      return response
-        .status(HttpStatus.BAD_REQUEST)
-        .json(new ResponseUtil(400, 'Database Error', exception.message));
-    }
-
+    // ---------- Unexpected errors (TypeError  bugs) ----------
+    this.logger.error(exception?.message, exception?.stack);
     return response
-      .status(HttpStatus.UNPROCESSABLE_ENTITY)
+      .status(HttpStatus.INTERNAL_SERVER_ERROR)
       .json(
-        new ResponseUtil(
-          422,
-          'Operation Failed',
-          exception.message || 'Unexpected error',
-        ),
+        new ResponseUtil(500, 'Internal Server Error', 'Something went wrong'),
       );
   }
 }

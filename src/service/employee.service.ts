@@ -23,6 +23,8 @@ import { DepartmentRepository } from '../repository/department.repository';
 import { UserCredentionalService } from './user-credentional.service';
 import { EmployeeLeaveBalanceService } from './employee-leave-balance.service';
 import { UpdateEmployeeDto } from '../dto/employee/update-employee.dto';
+import { CustomIllegalArgumentException } from '../util/exceptions/custom-exceptions/custom-illegal-arg.exception';
+import { CustomBadRequestException } from '../util/exceptions/custom-exceptions/custom-bad-request.exception';
 
 @Injectable()
 export class EmployeeService {
@@ -104,13 +106,19 @@ export class EmployeeService {
     );
     const savedEmployee = await this.employeeRepo.save(employee);
 
-    //create leave balance related employee id
-
     await this.employeeJobRoleService.createEmployeeJobRole({
       employeeId: savedEmployee.id,
       jobRoleId: role.id,
       startDate: new Date().toISOString(),
     });
+
+ 
+    //create leave balance related employee id
+
+    const leaveBlance=await this.employeeLeaveBalanceService.createLeaveBalanceWhenRegisterEmployee(savedEmployee.id,role.id);
+    if(!leaveBlance){
+      throw new CustomIllegalArgumentException("failed to vreate leave balance")    
+    }
 
     return this.issueTokens(savedEmployee, role.roleName);
   }
@@ -352,6 +360,61 @@ export class EmployeeService {
     return 'Employee inactive successfully';
   };
 
+  async createEmployee(employeeDto: CreateEmployeeDto,roleName:string
+  ): Promise<string> {
+    if (!employeeDto.password) {
+      employeeDto.password = employeeDto.email.split('@')[0];
+    }
+    if (!employeeDto.employeeId) {
+      employeeDto.employeeId = await this.generateEmployeeId();
+    }
+
+    if (await this.findEmployeeByEmail(employeeDto.email)) {
+      throw new CustomAlreadyExistException(
+        'employee already register by this email',
+        '',
+        409,
+      );
+    }
+    if (!employeeDto.departmentId) {
+      throw new NotFoundException('department is empty');
+    }
+
+    employeeDto.departmentId = await this.findDepartment(
+      employeeDto.departmentId,
+    );
+
+    const employee = this.employeeRepo.create({
+      ...employeeDto,
+      joinDate: new Date(employeeDto.joinDate),
+      password: await bcrypt.hash(employeeDto.password, 10),
+      googleAccount: employeeDto.googleAccount ?? false,
+    });
+    const role = await this.jobRoleService.findJobRoleByRoleName(
+     roleName,
+    );
+    const savedEmployee = await this.employeeRepo.save(employee);
+
+    await this.employeeJobRoleService.createEmployeeJobRole({
+      employeeId: savedEmployee.id,
+      jobRoleId: role.id,
+      startDate: new Date().toISOString(),
+    });
+
+ 
+    //create leave balance related employee id
+
+    const leaveBlance=await this.employeeLeaveBalanceService.createLeaveBalanceWhenRegisterEmployee(savedEmployee.id,role.id);
+    if(!leaveBlance){
+      throw new CustomIllegalArgumentException("failed to vreate leave balance")    
+    }
+    if(!savedEmployee){
+      throw new  CustomBadRequestException("failed to create employee")
+    }
+    return 'employee created';
+
+
+  }
   async updateEmployee(id:number,dto:UpdateEmployeeDto):Promise<string>{
     //employee update
     //when employee updated ,update jobrole related employee(deleetd existing employee job role and save new)
