@@ -302,5 +302,48 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
     await this.employeeLeaveBalanceRepo.save(balances);
 
     return true;
+  };
+
+
+  async updateLeaveBalanceWhenRegisterEmployee(
+    employeeId: number,
+    roleId: number,
+  ): Promise<boolean> {
+    console.log('awa')
+    if (!employeeId) {
+      throw new NotFoundException('employee id not found');
+    }
+    if (!roleId) {
+      throw new NotFoundException('role id not found');
+    }  
+    const balance =
+      await this.employeeLeaveBalanceRepository.getAllLeaveBalanceByEmployeeId(employeeId);
+
+      for(const bal of balance){
+            await this.employeeLeaveBalanceRepo.delete(bal.id)
+      };
+
+    
+    const leaveAllocationByRole =
+      await this.roleLeaveAllocationRepository.getAllLeaveAllocateByRoleId(
+        roleId,
+      );
+
+    const year = new Date().getFullYear();
+
+    const balances = leaveAllocationByRole.map((data) =>
+      this.employeeLeaveBalanceRepo.create({
+        employeeId,
+        leaveTypeId: data.leaveTypeId,
+        year,
+        allocatedDays: data.annualEntitlement ?? 0,
+        usedDays: 0,
+        remainingDays: data.annualEntitlement ?? 0,
+      }),
+    );
+
+    await this.employeeLeaveBalanceRepo.save(balances);
+
+    return true;
   }
 }

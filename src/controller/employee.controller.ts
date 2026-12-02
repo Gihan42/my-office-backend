@@ -100,12 +100,12 @@ export class EmployeeController {
   };
 
 
-  @Put('/update/:id')
+  @Put('/update/:id/:role')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('Manager', 'Hr')
   @HttpCode(HttpStatus.OK)
-  async updateEmployee(@Param('id') id: number,@Body() dto:UpdateEmployeeDto ):Promise<ResponseUtil>{
-    const response  = await this.employeeService.updateEmployee(id,dto);
+  async updateEmployee(@Param('id') id: number,@Body() dto:UpdateEmployeeDto,@Param('role') role: string ):Promise<ResponseUtil>{
+    const response  = await this.employeeService.updateEmployee(id,dto,role);
     return new ResponseUtil(200, 'update employee',response);  }
 
 

@@ -415,10 +415,35 @@ export class EmployeeService {
 
 
   }
-  async updateEmployee(id:number,dto:UpdateEmployeeDto):Promise<string>{
+  async updateEmployee(id:number,dto:UpdateEmployeeDto,roleName:string):Promise<string>{
     //employee update
+    if(!id){
+        throw new NotFoundException("employee id is not found")
+    }
+    const existing = await this.employeeRepository.employeeFindById(id);
+    if (!existing){
+         throw new NotFoundException("employee is not found given id")
+    }
+    dto.password=existing.password;
+    const update = await this.employeeRepo.update({id},dto);
+    const role = await this.jobRoleService.findJobRoleByRoleName(
+     roleName,
+    );
     //when employee updated ,update jobrole related employee(deleetd existing employee job role and save new)
+    const updateJobRole=await this.employeeJobRoleService.updateEmployeeJobRoleWhenCreateEmployee({
+      employeeId: existing.id,
+      jobRoleId: role.id,
+      startDate: new Date().toISOString(),
+    });
+    if(!updateJobRole){
+        throw new  CustomIllegalArgumentException("faild to update employee job role")
+    }
+
     //when employee updated ,update employee leave balance related job role
+    const updateLeaveBalance=await this.employeeLeaveBalanceService.updateLeaveBalanceWhenRegisterEmployee(existing.id,role.id);
+    if(!updateLeaveBalance){
+        throw new CustomIllegalArgumentException("faild to update employee leave balance")
+    }
     return 'updated'
   }
 }

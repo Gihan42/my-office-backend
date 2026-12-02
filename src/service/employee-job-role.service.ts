@@ -98,10 +98,29 @@ export class EmployeeJobRoleService {
       await this.employeeJobRoleRepository.findJobRoleByEmpId(id);
     for (const data of employeJobRole) {
       data.currentRole = false;
-      data.updatedAt= new Date();
+      data.updatedAt = new Date();
     }
     const inactive = await this.employeeJobRoleRepo.save(employeJobRole);
 
     return inactive.length === employeJobRole.length;
+  }
+
+  async updateEmployeeJobRoleWhenCreateEmployee(
+    employeeJobRoleDto: CreateEmployeeJobRoleDto,
+  ): Promise<boolean> {
+    //delete exsisting employee job role
+    const employeJobRole =
+      await this.employeeJobRoleRepository.findJobRoleByEmpId(
+        employeeJobRoleDto.employeeId,
+      );
+
+      for(const data of employeJobRole){
+          await this.employeeJobRoleRepo.delete(data.id);
+      }
+    const employeeJobRole = this.employeeJobRoleRepo.create({
+      ...employeeJobRoleDto,
+    });
+    await this.employeeJobRoleRepo.save(employeeJobRole);
+    return true;
   }
 }
