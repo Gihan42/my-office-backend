@@ -11,6 +11,7 @@ import {
   Delete,
   Get,
   Query,
+  Patch,
 } from '@nestjs/common';
 import { EmployeeService } from '../service/employee.service';
 import { CreateEmployeeDto } from '../dto/employee/create-employee.dto';
@@ -21,6 +22,8 @@ import { JwtAuthGuard } from '../auth-guards/jwt.guard';
 import { Roles } from '../auth-guards/roles.decorator';
 import { RolesGuard } from '../auth-guards/role.guard';
 import { RefreshTokenDto } from '../dto/refresh-token.dto';
+import { UpdateEmployeeDto } from '../dto/employee/update-employee.dto';
+
 @Controller('employee')
 export class EmployeeController {
   constructor(private readonly employeeService: EmployeeService) {}
@@ -86,5 +89,31 @@ export class EmployeeController {
     return new ResponseUtil(200, 'Logout successful', response);
   };
 
+
+  @Put('/update/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('Manager', 'Hr')
+  @HttpCode(HttpStatus.OK)
+  async updateEmployee(@Param('id') id: number,@Body() dto:UpdateEmployeeDto ):Promise<ResponseUtil>{
+    const response  = await this.employeeService.updateEmployee(id,dto);
+    return new ResponseUtil(200, 'update employee',response);  }
+
+
+  @Delete('/delete/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('Manager', 'Hr')
+  @HttpCode(HttpStatus.OK)
+  async deleteEmployee(@Param('id') id: number ):Promise<ResponseUtil>{
+    const response = await this.employeeService.deleteEmployee(id)
+    return new ResponseUtil(200, 'delete employee',response);
+  };
+
+  @Patch('/inactive/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('Manager', 'Hr')
+  @HttpCode(HttpStatus.OK)
+  async inactiveEmployee(@Param('id') id:number):Promise<ResponseUtil>{
+    const response = await this.employeeService.inactiveEmployee(id);
+    return new ResponseUtil(200, 'employee is inactive ',response);  }
   
 }

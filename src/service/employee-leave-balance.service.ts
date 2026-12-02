@@ -3,6 +3,7 @@ import {
   Logger,
   OnModuleInit,
   OnApplicationBootstrap,
+  NotFoundException,
 } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -57,7 +58,7 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
       await this.employeeLeaveBalanceRepo.save(exisitLeaveBalance);
       return true;
     }
-  };
+  }
 
   async updateLeaveBalanceWhenInactiveAllocateNewLeaveToRole(
     employeeId: number,
@@ -71,7 +72,7 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
     if (!exisitLeaveBalance) {
       return false;
     } else {
-        exisitLeaveBalance.status=false
+      exisitLeaveBalance.status = false;
       await this.employeeLeaveBalanceRepo.save(exisitLeaveBalance);
       return true;
     }
@@ -89,7 +90,6 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
     if (!exisitLeaveBalance) {
       return false;
     } else {
-
       await this.employeeLeaveBalanceRepo.delete(exisitLeaveBalance.id);
       return true;
     }
@@ -126,7 +126,6 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
       return false;
     }
   }
-
 
   async allocateLeaveBalancesWhenRunAplication() {
     //console.log('api is work');
@@ -228,5 +227,44 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
     return this.employeeLeaveBalanceRepository.findLeaveBalancesByEmployeeId(
       employeeId,
     );
+  }
+
+  async deleteLeaveBalanceInEmployeeId(id: number): Promise<boolean> {
+    if (!id) {
+      throw new NotFoundException('id is not found');
+    }
+    const leaveBalance =
+      await this.employeeLeaveBalanceRepository.getAllLeaveBalanceByEmployeeId(
+        id,
+      );
+    for (const data of leaveBalance) {
+      const leaveBalance =
+        await this.employeeLeaveBalanceRepository.findLeaveBalanceById(data.id);
+      if (!leaveBalance) {
+        return false;
+      }
+      await this.employeeLeaveBalanceRepo.delete(leaveBalance.id);
+    }
+    return true;
+  }
+
+  async inactiveLeaveBalanceInEmployeeId(id: number): Promise<boolean> {
+    if (!id) {
+      throw new NotFoundException('id is not found');
+    }
+    const leaveBalance =
+      await this.employeeLeaveBalanceRepository.getAllLeaveBalanceByEmployeeId(
+        id,
+      );
+    for (const data of leaveBalance) {
+      const leaveBalance =
+        await this.employeeLeaveBalanceRepository.findLeaveBalanceById(data.id);
+      if (!leaveBalance) {
+        return false;
+      }
+      leaveBalance.status = false;
+      await this.employeeLeaveBalanceRepo.save(leaveBalance);
+    }
+    return true;
   }
 }

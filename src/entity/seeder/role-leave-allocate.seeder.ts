@@ -1,0 +1,52 @@
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+
+import { JobRole } from '../job-role.entity';
+import { LeaveType } from '../leave-type.entity';
+import { RoleLeaveAllocation } from '../role-leave-allocation.entity';
+import { RoleName } from '../enum/role.enum';
+
+@Injectable()
+export class RoleLeaveAllocateSeeder implements OnModuleInit {
+  private readonly logger = new Logger(RoleLeaveAllocateSeeder.name);
+
+  constructor(
+    @InjectRepository(RoleLeaveAllocation)
+    private readonly leaveAllocateRepo: Repository<RoleLeaveAllocation>,
+
+    @InjectRepository(LeaveType)
+    private readonly leaveTypeRepo: Repository<LeaveType>,
+
+    @InjectRepository(JobRole)
+    private readonly jobRoleRepo: Repository<JobRole>,
+  ) {}
+
+  async onModuleInit() {
+    await this.seed();
+  }
+
+  async seed(): Promise<void> {
+   
+    const leaveTypes = await this.leaveTypeRepo.find({
+      where: { status: true },
+    });
+      for (const leaveType of leaveTypes) {
+        const employeeJobRole = await this.jobRoleRepo.findOneBy({roleName:RoleName.EMPLOYEE})
+
+        const allocation = this.leaveAllocateRepo.create({
+          jobRoleId:employeeJobRole?.id ,
+          leaveTypeId: leaveType.id,
+          annualEntitlement: 0, 
+          status: true,
+        });
+
+        await this.leaveAllocateRepo.save(allocation);
+
+    }
+
+    await this.logger.log(
+      'Role leave allocations seeded successfully. Created: ',
+    );
+  }
+}

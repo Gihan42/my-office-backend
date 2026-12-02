@@ -76,4 +76,32 @@ export class EmployeeJobRoleService {
 
     return this.employeeJobRoleRepository.getEmployeesByJobRoles(jobRoleIds);
   }
+
+  async deleteJobRoleInEmployeeId(id: number): Promise<boolean> {
+    if (!id) {
+      throw new NotFoundException('employee id is not found');
+    }
+    const employeJobRole =
+      await this.employeeJobRoleRepository.findJobRoleByEmpId(id);
+    const deleted = await this.employeeJobRoleRepo.delete(employeJobRole.id);
+    if (!deleted) {
+      return true;
+    }
+    return true;
+  }
+
+  async inactiveJobRoleInEmployeeId(id: number): Promise<boolean> {
+    if (!id) {
+      throw new NotFoundException('employee id is not found');
+    }
+    const employeJobRole =
+      await this.employeeJobRoleRepository.findJobRoleByEmpId(id);
+    for (const data of employeJobRole) {
+      data.currentRole = false;
+      data.updatedAt= new Date();
+    }
+    const inactive = await this.employeeJobRoleRepo.save(employeJobRole);
+
+    return inactive.length === employeJobRole.length;
+  }
 }

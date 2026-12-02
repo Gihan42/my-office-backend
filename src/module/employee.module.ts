@@ -13,10 +13,13 @@ import {FirebaseAdminService} from '../firebase/firebase-admin.service'
 import { DepartmentRepository } from '../repository/department.repository';
 import { UserCredentionalService } from '../service/user-credentional.service';
 import { UserCredentionalModule } from './user-credential.module';
+import { EmployeeLeaveBalance } from '../entity/employee-leave-balance.entity';
+import { EmployeeLeaveBalanceModule } from './employee-leave-balance.module';
+
 @Module({
-  imports: [TypeOrmModule.forFeature([Employee]),JobRoleModule,EmployeeJobRoleModule, UserCredentionalModule,],
+  imports: [TypeOrmModule.forFeature([Employee]),JobRoleModule,EmployeeJobRoleModule, UserCredentionalModule,EmployeeLeaveBalanceModule],
   exports: [TypeOrmModule],
   controllers: [EmployeeController],
-  providers:[EmployeeRepository,EmployeeService,JwtUtil,FirebaseAdminService,DepartmentRepository]
+  providers:[EmployeeRepository,EmployeeService,JwtUtil,FirebaseAdminService,DepartmentRepository,]
 })
 export class EmployeeModule {}
