@@ -23,7 +23,7 @@ export class UserSystemRole {
   assignedAt: Date;
 
   @Column({ type: 'timestamp', nullable: true })
-  revokedAt: Date;
+  endDate: Date;
 
   @Column({ type: 'boolean', default: true })
   status: boolean;

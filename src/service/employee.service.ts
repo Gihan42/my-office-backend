@@ -26,6 +26,7 @@ import { UpdateEmployeeDto } from '../dto/employee/update-employee.dto';
 import { CustomIllegalArgumentException } from '../util/exceptions/custom-exceptions/custom-illegal-arg.exception';
 import { CustomBadRequestException } from '../util/exceptions/custom-exceptions/custom-bad-request.exception';
 import { UserSystemRoleService } from './user-system-role.service';
+import { EmployeeRoleRow } from '../repository/interface/employee-role-row.interface';
 
 @Injectable()
 export class EmployeeService {
@@ -40,7 +41,7 @@ export class EmployeeService {
     private readonly departmentRepository: DepartmentRepository,
     private readonly usercredintionalService: UserCredentionalService,
     private readonly employeeLeaveBalanceService: EmployeeLeaveBalanceService,
-    private readonly userSystemRoleService:UserSystemRoleService
+    private readonly userSystemRoleService: UserSystemRoleService,
   ) {}
 
   private async issueTokens(
@@ -333,17 +334,20 @@ export class EmployeeService {
     // delete employee job role related employee
     const employeeJobRole =
       await this.employeeJobRoleService.deleteJobRoleInEmployeeId(id);
-    if (employeeJobRole==0) {
+    if (employeeJobRole == 0) {
       throw new NotFoundException(
         'cannot find employee job role related employee',
       );
     }
     const inactiveUserSystemRole =
-     await this.userSystemRoleService.deleteUserSystemRole(existingEmployee.id,employeeJobRole);
-    if(
-      !inactiveUserSystemRole
-    ){
-      throw new CustomIllegalArgumentException("cannot update user system role")
+      await this.userSystemRoleService.deleteUserSystemRole(
+        existingEmployee.id,
+        employeeJobRole,
+      );
+    if (!inactiveUserSystemRole) {
+      throw new CustomIllegalArgumentException(
+        'cannot update user system role',
+      );
     }
 
     await this.employeeRepo.delete(existingEmployee.id);
@@ -356,7 +360,6 @@ export class EmployeeService {
       throw new NotFoundException('cannot find employee by id');
     }
 
-    
     // inactive leave balance related employe
     const leaveBalance =
       await this.employeeLeaveBalanceService.inactiveLeaveBalanceInEmployeeId(
@@ -369,18 +372,21 @@ export class EmployeeService {
 
     const inactiveEmployeeJobRole =
       await this.employeeJobRoleService.inactiveJobRoleInEmployeeId(id);
-    if (inactiveEmployeeJobRole==0) {
+    if (inactiveEmployeeJobRole == 0) {
       throw new NotFoundException(
         'cannot find employee job role related employee',
       );
     }
-    //inactive user system role 
+    //inactive user system role
     const inactiveUserSystemRole =
-     await this.userSystemRoleService.inactiveUserSystemRole(existingEmployee.id,inactiveEmployeeJobRole);
-    if(
-      !inactiveUserSystemRole
-    ){
-      throw new CustomIllegalArgumentException("cannot update user system role")
+      await this.userSystemRoleService.inactiveUserSystemRole(
+        existingEmployee.id,
+        inactiveEmployeeJobRole,
+      );
+    if (!inactiveUserSystemRole) {
+      throw new CustomIllegalArgumentException(
+        'cannot update user system role',
+      );
     }
     existingEmployee.status = false;
     await this.employeeRepo.save(existingEmployee);
@@ -421,18 +427,18 @@ export class EmployeeService {
       googleAccount: employeeDto.googleAccount ?? false,
     });
 
-    
     const role = await this.jobRoleService.findJobRoleByRoleName(roleName);
     const savedEmployee = await this.employeeRepo.save(employee);
-    const userSystemRole = await this.userSystemRoleService.createNewUserSystemRole({
-      employeeId:savedEmployee.id,
-      systemRoleId:role.id,
-      assignedAt: new Date().toISOString(),
-      status:true
-    });
+    const userSystemRole =
+      await this.userSystemRoleService.createNewUserSystemRole({
+        employeeId: savedEmployee.id,
+        systemRoleId: role.id,
+        assignedAt: new Date().toISOString(),
+        status: true,
+      });
 
-    if(!userSystemRole){
-        throw new CustomIllegalArgumentException("user system role not saved")
+    if (!userSystemRole) {
+      throw new CustomIllegalArgumentException('user system role not saved');
     }
 
     await this.employeeJobRoleService.createEmployeeJobRole({
@@ -480,16 +486,17 @@ export class EmployeeService {
       await this.employeeRepo.update({ id }, rest);
     }
 
-    const userSystemRole = await this.userSystemRoleService.updateUserSystemRole({
-      employeeId:existing.id,
-      systemRoleId:role.id,
-      assignedAt: '',
-      revokedAt:new Date().toISOString(),
-      status:true
-    });
+    const userSystemRole =
+      await this.userSystemRoleService.updateUserSystemRole({
+        employeeId: existing.id,
+        systemRoleId: role.id,
+        assignedAt: '',
+        endDate: new Date().toISOString(),
+        status: true,
+      });
 
-    if(!userSystemRole){
-        throw new CustomIllegalArgumentException("user system role not saved")
+    if (!userSystemRole) {
+      throw new CustomIllegalArgumentException('user system role not saved');
     }
 
     //when employee updated ,update jobrole related employee(deleetd existing employee job role and save new)
@@ -519,5 +526,9 @@ export class EmployeeService {
       );
     }
     return 'updated';
+  }
+
+  async getAllEmployee(): Promise<EmployeeRoleRow[]> {
+    return await this.employeeRepository.getAllActiveWithRoles();
   }
 }

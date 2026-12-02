@@ -17,7 +17,7 @@ export class CreateUserSystemRoleDto {
 
   @IsDateString()
   @IsOptional()
-  revokedAt?: string;
+  endDate?: string;
 
   @IsBoolean()
   @IsOptional()

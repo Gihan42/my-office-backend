@@ -11,8 +11,9 @@ import {
   Delete,
   Get,
   Query,
-  Patch,ParseIntPipe,
-  ParseEnumPipe
+  Patch,
+  ParseIntPipe,
+  ParseEnumPipe,
 } from '@nestjs/common';
 import { EmployeeService } from '../service/employee.service';
 import { CreateEmployeeDto } from '../dto/employee/create-employee.dto';
@@ -29,7 +30,6 @@ import { UpdateEmployeeDto } from '../dto/employee/update-employee.dto';
 export class EmployeeController {
   constructor(private readonly employeeService: EmployeeService) {}
 
- 
   @Post('/register')
   @HttpCode(HttpStatus.CREATED)
   async registerEmployee(@Body() dto: CreateEmployeeDto) {
@@ -41,8 +41,11 @@ export class EmployeeController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('Manager', 'Hr')
   @HttpCode(HttpStatus.CREATED)
-  async createEmployee(@Body() dto: CreateEmployeeDto,@Param('role') role: string) {
-    const empResponse = await this.employeeService.createEmployee(dto,role);
+  async createEmployee(
+    @Body() dto: CreateEmployeeDto,
+    @Param('role') role: string,
+  ) {
+    const empResponse = await this.employeeService.createEmployee(dto, role);
     return new ResponseUtil(201, 'Create Employee', empResponse);
   }
 
@@ -97,33 +100,46 @@ export class EmployeeController {
   async logout(@Body() dto: RefreshTokenDto): Promise<ResponseUtil> {
     const response = await this.employeeService.logout(dto.refreshToken);
     return new ResponseUtil(200, 'Logout successful', response);
-  };
-
+  }
 
   @Put('/update/:id/:role')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('Manager', 'Hr')
   @HttpCode(HttpStatus.OK)
-  async updateEmployee(@Param('id') id: number,@Body() dto:UpdateEmployeeDto,@Param('role') role: string ):Promise<ResponseUtil>{
-    const response  = await this.employeeService.updateEmployee(id,dto,role);
-    return new ResponseUtil(200, 'update employee',response);  }
-
+  async updateEmployee(
+    @Param('id') id: number,
+    @Body() dto: UpdateEmployeeDto,
+    @Param('role') role: string,
+  ): Promise<ResponseUtil> {
+    const response = await this.employeeService.updateEmployee(id, dto, role);
+    return new ResponseUtil(200, 'update employee', response);
+  }
 
   @Delete('/delete/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('Manager', 'Hr')
   @HttpCode(HttpStatus.OK)
-  async deleteEmployee(@Param('id') id: number ):Promise<ResponseUtil>{
-    const response = await this.employeeService.deleteEmployee(id)
-    return new ResponseUtil(200, 'delete employee',response);
-  };
+  async deleteEmployee(@Param('id') id: number): Promise<ResponseUtil> {
+    const response = await this.employeeService.deleteEmployee(id);
+    return new ResponseUtil(200, 'delete employee', response);
+  }
 
   @Patch('/inactive/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('Manager', 'Hr')
   @HttpCode(HttpStatus.OK)
-  async inactiveEmployee(@Param('id') id:number):Promise<ResponseUtil>{
+  async inactiveEmployee(@Param('id') id: number): Promise<ResponseUtil> {
     const response = await this.employeeService.inactiveEmployee(id);
-    return new ResponseUtil(200, 'employee is inactive ',response);  }
-  
+    return new ResponseUtil(200, 'employee is inactive ', response);
+  }
+
+  @Get('/all/employees')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('Manager', 'Hr')
+  @HttpCode(HttpStatus.OK)
+  async getAllEmployee(): Promise<ResponseUtil> {
+    console.log('awa')
+    const response = await this.employeeService.getAllEmployee();
+    return new ResponseUtil(200, 'get all employee ', response);
+  }
 }

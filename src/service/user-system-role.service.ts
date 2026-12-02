@@ -21,7 +21,7 @@ export class UserSystemRoleService {
       employee: { id: dto.employeeId },
       systemRole: { id: dto.systemRoleId },
       assignedAt: new Date(dto.assignedAt),
-      revokedAt: dto.revokedAt ? new Date(dto.revokedAt) : undefined,
+      endDate: dto.endDate ? new Date(dto.endDate) : undefined,
       status: dto.status ?? true,
     });
 
@@ -49,7 +49,7 @@ export class UserSystemRoleService {
       employee: { id: dto.employeeId },
       systemRole: { id: dto.systemRoleId },
       assignedAt: assignedAt,
-      revokedAt: dto.revokedAt ? new Date(dto.revokedAt) : undefined,
+      endDate: dto.endDate ? new Date(dto.endDate) : undefined,
       status: dto.status ?? true,
     });
 
