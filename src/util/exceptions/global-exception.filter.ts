@@ -4,10 +4,9 @@ import {
   ArgumentsHost,
   HttpException,
   HttpStatus,
-  Logger,
 } from '@nestjs/common';
 import { Response } from 'express';
-import { QueryFailedError } from 'typeorm';
+import { EntityPropertyNotFoundError, QueryFailedError } from 'typeorm';
 import { ResponseUtil } from '../response/response.util';
 
 // Custom exceptions
@@ -22,11 +21,105 @@ import { CustomUnauthorizedException } from './custom-exceptions/custom-unauthor
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
-  private readonly logger = new Logger(GlobalExceptionFilter.name);
-
   catch(exception: any, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
+
+    // ---------- Custom exceptions (must be checked before HttpException) ----------
+    if (exception instanceof CustomNoContentException) {
+      return response.status(HttpStatus.NO_CONTENT).send();
+    }
+
+    if (exception instanceof CustomAlreadyExistException) {
+      const res = exception.getResponse() as any;
+      return response
+        .status(HttpStatus.CONFLICT)
+        .json(
+          new ResponseUtil(
+            409,
+            res?.message || exception.message,
+            res?.failedProcess ?? null,
+          ),
+        );
+    }
+
+    if (exception instanceof CustomNotFoundException) {
+      const res = exception.getResponse() as any;
+      return response
+        .status(HttpStatus.NOT_FOUND)
+        .json(
+          new ResponseUtil(
+            404,
+            'Not Found Error',
+            res?.message || exception.message,
+          ),
+        );
+    }
+
+    if (exception instanceof CustomBadCredentialsException) {
+      const res = exception.getResponse() as any;
+      return response
+        .status(HttpStatus.UNAUTHORIZED)
+        .json(
+          new ResponseUtil(
+            401,
+            'Bad Credentials Exception',
+            res?.message || exception.message,
+          ),
+        );
+    }
+
+    if (exception instanceof CustomUnauthorizedException) {
+      const res = exception.getResponse() as any;
+      return response
+        .status(HttpStatus.FORBIDDEN)
+        .json(
+          new ResponseUtil(
+            403,
+            'Unauthorized Exception',
+            res?.message || exception.message,
+          ),
+        );
+    }
+
+    if (exception instanceof CustomBadRequestException) {
+      const res = exception.getResponse() as any;
+      return response
+        .status(HttpStatus.BAD_REQUEST)
+        .json(
+          new ResponseUtil(
+            400,
+            'Bad Request',
+            res?.message || exception.message,
+          ),
+        );
+    }
+
+    if (exception instanceof CustomIllegalArgumentException) {
+      const res = exception.getResponse() as any;
+      return response
+        .status(HttpStatus.BAD_REQUEST)
+        .json(
+          new ResponseUtil(
+            400,
+            'Invalid Argument',
+            res?.message || exception.message,
+          ),
+        );
+    }
+
+    if (exception instanceof CustomIOException) {
+      const res = exception.getResponse() as any;
+      return response
+        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .json(
+          new ResponseUtil(
+            500,
+            'IO Error',
+            res?.message || exception.message,
+          ),
+        );
+    }
 
     // ---------- Nest built-in HttpException (ValidationPipe, NotFoundException, ...) ----------
     if (exception instanceof HttpException) {
@@ -44,59 +137,13 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         );
     }
 
-    // ---------- Custom exceptions ----------
-    if (exception instanceof CustomAlreadyExistException) {
-      return response
-        .status(HttpStatus.CONFLICT)
-        .json(
-          new ResponseUtil(409, exception.message, exception.failedProcess),
-        );
-    }
-
-    if (exception instanceof CustomNotFoundException) {
-      return response
-        .status(HttpStatus.NOT_FOUND)
-        .json(new ResponseUtil(404, 'Not Found Error', exception.message));
-    }
-
-    if (exception instanceof CustomBadCredentialsException) {
-      return response
-        .status(HttpStatus.UNAUTHORIZED)
-        .json(
-          new ResponseUtil(401, 'Bad Credentials Exception', exception.message),
-        );
-    }
-
-    if (exception instanceof CustomUnauthorizedException) {
-      return response
-        .status(HttpStatus.FORBIDDEN)
-        .json(
-          new ResponseUtil(403, 'Unauthorized Exception', exception.message),
-        );
-    }
-
-    if (exception instanceof CustomBadRequestException) {
+    // ---------- TypeORM invalid property errors ----------
+    if (exception instanceof EntityPropertyNotFoundError) {
       return response
         .status(HttpStatus.BAD_REQUEST)
-        .json(new ResponseUtil(400, 'Bad Request', exception.message));
-    }
-
-    if (exception instanceof CustomIllegalArgumentException) {
-      return response
-        .status(HttpStatus.BAD_REQUEST)
-        .json(new ResponseUtil(400, 'Invalid Argument', exception.message));
-    }
-
-    if (exception instanceof CustomIOException) {
-      this.logger.error(exception.message, exception.stack);
-      return response
-        .status(HttpStatus.INTERNAL_SERVER_ERROR)
-        .json(new ResponseUtil(500, 'IO Error', exception.message));
-    }
-
-    if (exception instanceof CustomNoContentException) {
-     
-      return response.status(HttpStatus.NO_CONTENT).send();
+        .json(
+          new ResponseUtil(400, 'Invalid field', exception.message),
+        );
     }
 
     // ---------- Database errors (PostgreSQL SQLSTATE codes) ----------
@@ -106,7 +153,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
       switch (code) {
         case '23505': {
-          // unique_violation:not log
           const column = err.detail?.match(/Key \((.+?)\)=/)?.[1];
           return response
             .status(HttpStatus.CONFLICT)
@@ -119,7 +165,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
             );
         }
 
-        case '23503': // foreign_key_violation
+        case '23503':
           return response
             .status(HttpStatus.CONFLICT)
             .json(
@@ -130,7 +176,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
               ),
             );
 
-        case '23502': // not_null_violation
+        case '23502':
           return response
             .status(HttpStatus.BAD_REQUEST)
             .json(
@@ -141,7 +187,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
               ),
             );
 
-        case '22P02': // invalid_text_representation (wrong type / bad enum)
+        case '22P02':
           return response
             .status(HttpStatus.BAD_REQUEST)
             .json(
@@ -149,8 +195,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
             );
 
         default:
-          // unexpected DB error:
-          this.logger.error(exception.message, exception.stack);
           return response
             .status(HttpStatus.INTERNAL_SERVER_ERROR)
             .json(
@@ -163,12 +207,15 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       }
     }
 
-    // ---------- Unexpected errors (TypeError  bugs) ----------
-    this.logger.error(exception?.message, exception?.stack);
+    // ---------- Unexpected errors ----------
     return response
       .status(HttpStatus.INTERNAL_SERVER_ERROR)
       .json(
-        new ResponseUtil(500, 'Internal Server Error', 'Something went wrong'),
+        new ResponseUtil(
+          500,
+          'Internal Server Error',
+          exception?.message || 'Something went wrong',
+        ),
       );
   }
 }

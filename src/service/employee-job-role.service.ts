@@ -104,18 +104,17 @@ export class EmployeeJobRoleService {
       throw new NotFoundException('employee id is not found');
     }
 
-    const employeeJobRole =
+    const employeeJobRoles =
       await this.employeeJobRoleRepository.findJobRoleByEmpId(id);
 
-    if (!employeeJobRole) {
+    if (!employeeJobRoles || employeeJobRoles.length === 0) {
       return 0;
     }
 
-    const roleId = Number(employeeJobRole.jobRoleId);
+    const roleId = Number(employeeJobRoles[0].jobRoleId);
 
-    const deleted = await this.employeeJobRoleRepo.delete(employeeJobRole.id);
-    if (!deleted.affected) {
-      return 0;
+    for (const jobRole of employeeJobRoles) {
+      await this.employeeJobRoleRepo.delete(jobRole.id);
     }
 
     return roleId;
@@ -127,12 +126,15 @@ export class EmployeeJobRoleService {
     }
     const employeJobRole =
       await this.employeeJobRoleRepository.findJobRoleByEmpId(id);
+    if (!employeJobRole || employeJobRole.length === 0) {
+      return 0;
+    }
     for (const data of employeJobRole) {
       data.currentRole = false;
       data.updatedAt = new Date();
     }
     const inactive = await this.employeeJobRoleRepo.save(employeJobRole);
-    return inactive[0].jobRoleId;
+    return Number(inactive[0]?.jobRoleId ?? 0);
   }
 
   async updateEmployeeJobRoleWhenCreateEmployee(

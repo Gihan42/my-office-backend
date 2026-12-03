@@ -29,27 +29,42 @@ export class UserSystemRoleService {
     return true;
   }
 
+  async findSystemRoleIdByName(roleName: string): Promise<number | null> {
+    return this.userSystemRoleRepoSitory.findSystemRoleIdByName(roleName);
+  }
+
   async updateUserSystemRole(dto: CreateUserSystemRoleDto): Promise<boolean> {
-    const existingUserSystemRole =
-      await this.userSystemRoleRepoSitory.getUserSystemRoleByEmployeeIdAndRoleId(
+    const existingRoles =
+      await this.userSystemRoleRepoSitory.getUserSystemRolesByEmployeeId(
         dto.employeeId,
-        dto.systemRoleId,
       );
 
-    if (existingUserSystemRole.length > 0) {
-      throw new Error('User system role already exists');
+    const hasExactActiveRole =
+      existingRoles.length === 1 &&
+      existingRoles[0].status === true &&
+      Number(existingRoles[0].systemRoleId) === Number(dto.systemRoleId);
+
+    if (hasExactActiveRole) {
+      return true;
     }
 
-    const assignedAt = existingUserSystemRole[0].assignedAt;
+    const parsedAssignedAt =
+      dto.assignedAt && !Number.isNaN(Date.parse(dto.assignedAt))
+        ? new Date(dto.assignedAt)
+        : new Date();
 
-    for (const data of existingUserSystemRole) {
-      this.userSystemRoleRepo.delete(data.id);
+    for (const data of existingRoles) {
+      await this.userSystemRoleRepo.delete(data.id);
     }
+
     const userSystemRole = this.userSystemRoleRepo.create({
       employee: { id: dto.employeeId },
       systemRole: { id: dto.systemRoleId },
-      assignedAt: assignedAt,
-      endDate: dto.endDate ? new Date(dto.endDate) : undefined,
+      assignedAt: parsedAssignedAt,
+      endDate:
+        dto.endDate && !Number.isNaN(Date.parse(dto.endDate))
+          ? new Date(dto.endDate)
+          : undefined,
       status: dto.status ?? true,
     });
 
@@ -61,8 +76,8 @@ export class UserSystemRoleService {
     employeeId: number,
     roleId: number,
   ): Promise<boolean> {
-    if(!employeeId || !roleId){
-        throw new NotFoundException("employeeid or role id not found")
+    if (!employeeId || !roleId) {
+      throw new NotFoundException('employeeid or role id not found');
     }
     const existingUserSystemRole =
       await this.userSystemRoleRepoSitory.getUserSystemRoleByEmployeeIdAndRoleId(
@@ -71,7 +86,7 @@ export class UserSystemRoleService {
       );
     for (const data of existingUserSystemRole) {
       data.status = false;
-      this.userSystemRoleRepo.save(data);
+      await this.userSystemRoleRepo.save(data);
     }
 
     return true;
@@ -79,20 +94,15 @@ export class UserSystemRoleService {
 
   async deleteUserSystemRole(
     employeeId: number,
-    roleId: number,
+    _roleId?: number,
   ): Promise<boolean> {
-    const existingUserSystemRole =
-      await this.userSystemRoleRepoSitory.getUserSystemRoleByEmployeeIdAndRoleId(
+    const existingUserSystemRoles =
+      await this.userSystemRoleRepoSitory.getUserSystemRolesByEmployeeId(
         employeeId,
-        roleId,
       );
 
-    if (existingUserSystemRole.length > 0) {
-      throw new Error('User system role already exists');
-    }
-
-    for (const data of existingUserSystemRole) {
-      this.userSystemRoleRepo.delete(data.id);
+    for (const data of existingUserSystemRoles) {
+      await this.userSystemRoleRepo.delete(data.id);
     }
 
     return true;

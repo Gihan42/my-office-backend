@@ -334,17 +334,14 @@ export class EmployeeService {
     // delete employee job role related employee
     const employeeJobRole =
       await this.employeeJobRoleService.deleteJobRoleInEmployeeId(id);
-    if (employeeJobRole == 0) {
-      throw new NotFoundException(
-        'cannot find employee job role related employee',
-      );
-    }
-    const inactiveUserSystemRole =
+
+    // delete user system role related employee
+    const deletedUserSystemRole =
       await this.userSystemRoleService.deleteUserSystemRole(
         existingEmployee.id,
         employeeJobRole,
       );
-    if (!inactiveUserSystemRole) {
+    if (!deletedUserSystemRole) {
       throw new CustomIllegalArgumentException(
         'cannot update user system role',
       );
@@ -466,10 +463,9 @@ export class EmployeeService {
   }
   async updateEmployee(
     id: number,
-    dto: UpdateEmployeeDto,
     roleName: string,
+    dto: UpdateEmployeeDto,
   ): Promise<string> {
-    //employee update
     if (!id) {
       throw new NotFoundException('employee id is not found');
     }
@@ -477,21 +473,96 @@ export class EmployeeService {
     if (!existing) {
       throw new NotFoundException('employee is not found given id');
     }
-    dto.password = existing.password;
 
     const role = await this.jobRoleService.findJobRoleByRoleName(roleName);
 
-    const { email, nic, employeeId, password, ...rest } = dto;
-    if (Object.keys(rest).length > 0) {
-      await this.employeeRepo.update({ id }, rest);
+    const normalizedEmail = dto.email?.trim();
+    if (
+      normalizedEmail &&
+      normalizedEmail.toLowerCase() !== existing.email?.trim().toLowerCase()
+    ) {
+      const emailTaken = await this.employeeRepo
+        .createQueryBuilder('emp')
+        .where('LOWER(TRIM(emp.email)) = :email', {
+          email: normalizedEmail.toLowerCase(),
+        })
+        .andWhere('emp.id != :id', { id: Number(existing.id) })
+        .getExists();
+      if (emailTaken) {
+        throw new CustomAlreadyExistException(
+          'email already exists',
+          'Update employee',
+        );
+      }
     }
+
+    const normalizedNic = dto.nic?.trim();
+    if (normalizedNic && normalizedNic !== existing.nic?.trim()) {
+      const nicTaken = await this.employeeRepo
+        .createQueryBuilder('emp')
+        .where('TRIM(emp.nic) = :nic', { nic: normalizedNic })
+        .andWhere('emp.id != :id', { id: Number(existing.id) })
+        .getExists();
+      if (nicTaken) {
+        throw new CustomAlreadyExistException(
+          'nic already exists',
+          'Update employee',
+        );
+      }
+    }
+
+    const normalizedEmpId = dto.employeeId?.trim();
+    if (normalizedEmpId && normalizedEmpId !== existing.employeeId?.trim()) {
+      const empIdTaken = await this.employeeRepo
+        .createQueryBuilder('emp')
+        .where('TRIM(emp.employeeId) = :employeeId', {
+          employeeId: normalizedEmpId,
+        })
+        .andWhere('emp.id != :id', { id: Number(existing.id) })
+        .getExists();
+      if (empIdTaken) {
+        throw new CustomAlreadyExistException(
+          'employeeId already exists',
+          'Update employee',
+        );
+      }
+    }
+
+    let validDepartmentId: number | undefined;
+    if (dto.departmentId !== undefined && dto.departmentId !== null) {
+      validDepartmentId = await this.findDepartment(dto.departmentId);
+    }
+
+    const updateData: Partial<Employee> = {};
+    if (normalizedEmpId) updateData.employeeId = normalizedEmpId;
+    if (normalizedEmail) updateData.email = normalizedEmail;
+    if (normalizedNic) updateData.nic = normalizedNic;
+    if (dto.joinDate) updateData.joinDate = new Date(dto.joinDate);
+    if (dto.fullName !== undefined) updateData.fullName = dto.fullName;
+    if (dto.address1 !== undefined) updateData.address1 = dto.address1;
+    if (dto.address2 !== undefined) updateData.address2 = dto.address2;
+    if (dto.empType !== undefined) updateData.empType = dto.empType;
+    if (dto.contact1 !== undefined) updateData.contact1 = dto.contact1;
+    if (dto.contact2 !== undefined) updateData.contact2 = dto.contact2;
+    if (dto.status !== undefined) updateData.status = dto.status;
+    if (dto.googleAccount !== undefined)
+      updateData.googleAccount = dto.googleAccount;
+    if (validDepartmentId !== undefined)
+      updateData.departmentId = validDepartmentId;
+
+    if (Object.keys(updateData).length > 0) {
+      await this.employeeRepo.update({ id: existing.id }, updateData);
+    }
+
+    const systemRoleId =
+      (await this.userSystemRoleService.findSystemRoleIdByName(role.roleName)) ??
+      Number(role.id);
 
     const userSystemRole =
       await this.userSystemRoleService.updateUserSystemRole({
         employeeId: existing.id,
-        systemRoleId: role.id,
-        assignedAt: '',
-        endDate: new Date().toISOString(),
+        systemRoleId,
+        assignedAt: new Date().toISOString(),
         status: true,
       });
 
@@ -499,32 +570,38 @@ export class EmployeeService {
       throw new CustomIllegalArgumentException('user system role not saved');
     }
 
-    //when employee updated ,update jobrole related employee(deleetd existing employee job role and save new)
-    const updateJobRole =
-      await this.employeeJobRoleService.updateEmployeeJobRoleWhenCreateEmployee(
-        {
-          employeeId: existing.id,
-          jobRoleId: role.id,
-          startDate: new Date().toISOString(),
-        },
+    const currentRoleId =
+      await this.employeeJobRoleService.findCurrentJobRoleIdByEmployeeId(
+        existing.id,
       );
-    if (!updateJobRole) {
-      throw new CustomIllegalArgumentException(
-        'faild to update employee job role',
-      );
+
+    if (currentRoleId !== Number(role.id)) {
+      const updateJobRole =
+        await this.employeeJobRoleService.updateEmployeeJobRoleWhenCreateEmployee(
+          {
+            employeeId: existing.id,
+            jobRoleId: role.id,
+            startDate: new Date().toISOString(),
+          },
+        );
+      if (!updateJobRole) {
+        throw new CustomIllegalArgumentException(
+          'faild to update employee job role',
+        );
+      }
+
+      const updateLeaveBalance =
+        await this.employeeLeaveBalanceService.updateLeaveBalanceWhenRegisterEmployee(
+          existing.id,
+          role.id,
+        );
+      if (!updateLeaveBalance) {
+        throw new CustomIllegalArgumentException(
+          'faild to update employee leave balance',
+        );
+      }
     }
 
-    //when employee updated ,update employee leave balance related job role
-    const updateLeaveBalance =
-      await this.employeeLeaveBalanceService.updateLeaveBalanceWhenRegisterEmployee(
-        existing.id,
-        role.id,
-      );
-    if (!updateLeaveBalance) {
-      throw new CustomIllegalArgumentException(
-        'faild to update employee leave balance',
-      );
-    }
     return 'updated';
   }
 

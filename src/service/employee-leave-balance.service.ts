@@ -234,18 +234,7 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
     if (!id) {
       throw new NotFoundException('id is not found');
     }
-    const leaveBalance =
-      await this.employeeLeaveBalanceRepository.getAllLeaveBalanceByEmployeeId(
-        id,
-      );
-    for (const data of leaveBalance) {
-      const leaveBalance =
-        await this.employeeLeaveBalanceRepository.findLeaveBalanceById(data.id);
-      if (!leaveBalance) {
-        return false;
-      }
-      await this.employeeLeaveBalanceRepo.delete(leaveBalance.id);
-    }
+    await this.employeeLeaveBalanceRepo.delete({ employeeId: id });
     return true;
   }
 
@@ -308,7 +297,6 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
     employeeId: number,
     roleId: number,
   ): Promise<boolean> {
-    console.log('awa')
     if (!employeeId) {
       throw new NotFoundException('employee id not found');
     }

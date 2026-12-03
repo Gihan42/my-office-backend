@@ -40,31 +40,32 @@ WHERE "employeeId" ~ '^EMP[0-9]+$'`);
 
   async getAllActiveWithRoles(): Promise<EmployeeRoleRow[]> {
     return await this.dataSource.query(`
-      SELECT
-        e."employeeId"        AS "employeeId",
-        e."email"             AS "email",
-        e."joinDate"          AS "joinDate",
-        e."fullName"          AS "fullName",
-        e."nic"               AS "nic",
-        e."address1"          AS "address1",
-        e."address2"          AS "address2",
-        e."empType"           AS "type",
-        e."contact1"          AS "contact1",
-        e."contact2"          AS "contact2",
-        d."departmentName"    AS "department",
-        e."googleAccount"     AS "google",
-        sr."roleName"         AS "jobRole",
-        usr."assignedAt"      AS "roleStart",
-        usr."endDate"         AS "roleEnd"
-      FROM employee e
-      LEFT JOIN department d
-        ON d."id" = e."departmentId"
-      LEFT JOIN user_system_role usr
-        ON usr."employeeId" = e."id"
-      LEFT JOIN system_role sr
-        ON sr."id" = usr."systemRoleId"
-      WHERE e."status" = true
-      ORDER BY e."fullName" ASC, usr."assignedAt" DESC
+SELECT
+    e."id"                 AS "id",
+    e."employeeId"        AS "employeeId",
+    e."email"             AS "email",
+    e."joinDate"          AS "joinDate",
+    e."fullName"          AS "fullName",
+    e."nic"               AS "nic",
+    e."address1"          AS "address1",
+    e."address2"          AS "address2",
+    e."empType"           AS "type",
+    e."contact1"          AS "contact1",
+    e."contact2"          AS "contact2",
+    d."departmentName"    AS "department",
+    e."googleAccount"     AS "google",
+    sr."roleName"         AS "jobRole",
+    usr."assignedAt"      AS "roleStart",
+    usr."endDate"         AS "roleEnd"
+FROM employee e
+         LEFT JOIN department d
+                   ON d."id" = e."departmentId"
+         LEFT JOIN user_system_role usr
+                   ON usr."employeeId" = e."id"
+         LEFT JOIN system_role sr
+                   ON sr."id" = usr."systemRoleId"
+WHERE e."status" = true
+ORDER BY e."id"  DESC, usr."assignedAt" DESC
     `);
   }
 }

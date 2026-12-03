@@ -107,11 +107,12 @@ export class EmployeeController {
   @Roles('Manager', 'Hr')
   @HttpCode(HttpStatus.OK)
   async updateEmployee(
-    @Param('id') id: number,
-    @Body() dto: UpdateEmployeeDto,
+    @Param('id', ParseIntPipe) id: number,
     @Param('role') role: string,
+    @Body() dto: UpdateEmployeeDto,
   ): Promise<ResponseUtil> {
-    const response = await this.employeeService.updateEmployee(id, dto, role);
+
+    const response = await this.employeeService.updateEmployee(id, role, dto);
     return new ResponseUtil(200, 'update employee', response);
   }
 
@@ -119,7 +120,9 @@ export class EmployeeController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('Manager', 'Hr')
   @HttpCode(HttpStatus.OK)
-  async deleteEmployee(@Param('id') id: number): Promise<ResponseUtil> {
+  async deleteEmployee(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<ResponseUtil> {
     const response = await this.employeeService.deleteEmployee(id);
     return new ResponseUtil(200, 'delete employee', response);
   }
@@ -128,7 +131,9 @@ export class EmployeeController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('Manager', 'Hr')
   @HttpCode(HttpStatus.OK)
-  async inactiveEmployee(@Param('id') id: number): Promise<ResponseUtil> {
+  async inactiveEmployee(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<ResponseUtil> {
     const response = await this.employeeService.inactiveEmployee(id);
     return new ResponseUtil(200, 'employee is inactive ', response);
   }
