@@ -40,7 +40,7 @@ WHERE "employeeId" ~ '^EMP[0-9]+$'`);
 
   async getAllActiveWithRoles(): Promise<EmployeeRoleRow[]> {
     return await this.dataSource.query(`
-SELECT
+SELECT DISTINCT ON (e."id")
     e."id"                 AS "id",
     e."employeeId"        AS "employeeId",
     e."email"             AS "email",
@@ -54,18 +54,22 @@ SELECT
     e."contact2"          AS "contact2",
     d."departmentName"    AS "department",
     e."googleAccount"     AS "google",
-    sr."roleName"         AS "jobRole",
-    usr."assignedAt"      AS "roleStart",
-    usr."endDate"         AS "roleEnd"
+    COALESCE(jr."roleName", sr."roleName")      AS "jobRole",
+    COALESCE(usr."assignedAt", ejr."startDate") AS "roleStart",
+    COALESCE(usr."endDate", ejr."endDate")      AS "roleEnd"
 FROM employee e
          LEFT JOIN department d
                    ON d."id" = e."departmentId"
+         LEFT JOIN employee_job_role ejr
+                   ON ejr."employeeId" = e."id" AND ejr."currentRole" = true
+         LEFT JOIN job_role jr
+                   ON jr."id" = ejr."jobRoleId"
          LEFT JOIN user_system_role usr
-                   ON usr."employeeId" = e."id"
+                   ON usr."employeeId" = e."id" AND usr."status" = true
          LEFT JOIN system_role sr
                    ON sr."id" = usr."systemRoleId"
 WHERE e."status" = true
-ORDER BY e."id"  DESC, usr."assignedAt" DESC
+ORDER BY e."id" DESC, usr."assignedAt" DESC NULLS LAST, ejr."startDate" DESC NULLS LAST
     `);
   }
 }
