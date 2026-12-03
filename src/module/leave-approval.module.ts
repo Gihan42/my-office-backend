@@ -10,10 +10,12 @@ import { EmployeeLeaveBalanceRepository } from '../repository/employee-leave-bal
 import { LeaveApprovalController } from '../controller/leave-approval.controller';
 import { JwtUtil } from '../util/jwt.util';
 import { EmployeeLeaveBalance } from '../entity/employee-leave-balance.entity';
+import { MailService } from '../service/mail.service';
+import { EmployeeRepository } from '../repository/employee.repository';
 @Module({ 
   imports: [TypeOrmModule.forFeature([LeaveApproval,EmployeeLeaveBalance,LeaveRequest])],
   exports: [TypeOrmModule],
-  providers:[LeaveApprovalService,LeaveRequestRepository,LeaveApprovalRepository,LeaveRequestRepository,EmployeeLeaveBalanceRepository,JwtUtil],
+  providers:[LeaveApprovalService,LeaveRequestRepository,LeaveApprovalRepository,LeaveRequestRepository,EmployeeLeaveBalanceRepository,JwtUtil,MailService,EmployeeRepository],
   controllers:[LeaveApprovalController]
 })  
 export class LeaveApprovalModule {}
