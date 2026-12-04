@@ -36,4 +36,6 @@ export class JobRoleService {
   async getRoleIdAndName(): Promise<JobRoleView[]> {
     return await this.jobRoleRepository.getJobRoleNameAndId();
   }
+
+ 
 }

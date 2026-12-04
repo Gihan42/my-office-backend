@@ -11,9 +11,15 @@ import { EmployeeJobRoleModule } from './employee-job-role.module';
 import { JwtUtil } from '../util/jwt.util';
 import {FirebaseAdminService} from '../firebase/firebase-admin.service'
 import { DepartmentRepository } from '../repository/department.repository';
+import { UserCredentionalService } from '../service/user-credentional.service';
+import { UserCredentionalModule } from './user-credential.module';
+import { EmployeeLeaveBalance } from '../entity/employee-leave-balance.entity';
+import { EmployeeLeaveBalanceModule } from './employee-leave-balance.module';
+import {UserSystemRoleService} from '../service/user-system-role.service';
+import { UserSystemRoleModule } from './user-system-role.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Employee]),JobRoleModule,EmployeeJobRoleModule],
+  imports: [TypeOrmModule.forFeature([Employee]),JobRoleModule,EmployeeJobRoleModule, UserCredentionalModule,EmployeeLeaveBalanceModule,UserSystemRoleModule],
   exports: [TypeOrmModule],
   controllers: [EmployeeController],
   providers:[EmployeeRepository,EmployeeService,JwtUtil,FirebaseAdminService,DepartmentRepository]

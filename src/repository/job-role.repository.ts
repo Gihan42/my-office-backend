@@ -31,5 +31,7 @@ export class JobRoleRepository {
     return this.dataSource.query(
       `SELECT "id","roleName" AS "jobRole" FROM job_role WHERE "status" = true`
     )
-  }
+  };
+
+ 
 }

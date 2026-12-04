@@ -50,4 +50,8 @@ ORDER BY rla.id`,
       `SELECT  * FROM role_leave_allocation WHERE "status"=true`,
     );
   }
+
+  async getAllLeaveAllocateByRoleId(roleId:number):Promise<RoleLeaveAllocation[]>{
+    return await this.dataSource.query(`SELECT * FROM role_leave_allocation WHERE "jobRoleId"= $1 AND "status"=true`,[roleId])
+  }
 }

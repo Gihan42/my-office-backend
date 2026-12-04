@@ -9,6 +9,8 @@ import { CreateLeaveApprovalDto } from '../dto/leave-approval/create-leave-appro
 import { EmployeeLeaveBalance } from '../entity/employee-leave-balance.entity';
 import { LeaveRequest } from '../entity/leave-request.entity';
 import { LeaveRequestStatus } from '../entity/enum/leave-request-status';
+import { MailService } from './mail.service';
+import { EmployeeRepository } from '../repository/employee.repository';
 
 @Injectable()
 export class LeaveApprovalService {
@@ -22,6 +24,8 @@ export class LeaveApprovalService {
     private readonly employeeLeaveBalanceRepo: Repository<EmployeeLeaveBalance>,
     @InjectRepository(LeaveRequest)
     private readonly leaveRequsetRepo: Repository<LeaveRequest>,
+    private readonly mailService: MailService,
+    private readonly employeeRepository: EmployeeRepository,
   ) {}
 
   async createLeaveApprovel(dto: CreateLeaveApprovalDto): Promise<string> {
@@ -58,12 +62,26 @@ export class LeaveApprovalService {
       actionDate: dto.actionDate ? new Date(dto.actionDate) : new Date(),
     });
     const leaveApproed = await this.leaveApprovalRepo.save(approval);
+
     if (leaveApproed) {
+      const employee = await this.employeeRepository.employeeFindById(
+        exsist.employeeId,
+      );
+
+      if (employee) {
+        await this.mailService.sendLeaveDecision({
+          to: employee.email,
+          employeeName: employee.fullName,
+          requestNo: exsist.requestNo,
+          fromDate: new Date(exsist.fromDate).toLocaleDateString('en-CA'),
+          toDate: new Date(exsist.toDate).toLocaleDateString('en-CA'),
+          decision: LeaveRequestStatus.APPROVED,
+          comment: dto.comment,
+        });
+      }
       return 'leave request is approved';
     } else {
       return 'something went wrong';
     }
   }
-
-    
 }

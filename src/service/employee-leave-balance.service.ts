@@ -3,6 +3,7 @@ import {
   Logger,
   OnModuleInit,
   OnApplicationBootstrap,
+  NotFoundException,
 } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -27,6 +28,7 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
     private readonly leaveAllocateRepository: LeaveAllocateRepository,
     private readonly leaveTypeRepository: LeaveTypeRepository,
     private readonly employeeJobRole: EmployeeJobRoleRepository,
+    private readonly roleLeaveAllocationRepository: LeaveAllocateRepository,
   ) {}
 
   async onApplicationBootstrap() {
@@ -57,7 +59,7 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
       await this.employeeLeaveBalanceRepo.save(exisitLeaveBalance);
       return true;
     }
-  };
+  }
 
   async updateLeaveBalanceWhenInactiveAllocateNewLeaveToRole(
     employeeId: number,
@@ -71,7 +73,7 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
     if (!exisitLeaveBalance) {
       return false;
     } else {
-        exisitLeaveBalance.status=false
+      exisitLeaveBalance.status = false;
       await this.employeeLeaveBalanceRepo.save(exisitLeaveBalance);
       return true;
     }
@@ -89,7 +91,6 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
     if (!exisitLeaveBalance) {
       return false;
     } else {
-
       await this.employeeLeaveBalanceRepo.delete(exisitLeaveBalance.id);
       return true;
     }
@@ -126,7 +127,6 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
       return false;
     }
   }
-
 
   async allocateLeaveBalancesWhenRunAplication() {
     //console.log('api is work');
@@ -228,5 +228,109 @@ export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
     return this.employeeLeaveBalanceRepository.findLeaveBalancesByEmployeeId(
       employeeId,
     );
+  }
+
+  async deleteLeaveBalanceInEmployeeId(id: number): Promise<boolean> {
+    if (!id) {
+      throw new NotFoundException('id is not found');
+    }
+    await this.employeeLeaveBalanceRepo.delete({ employeeId: id });
+    return true;
+  }
+
+  async inactiveLeaveBalanceInEmployeeId(id: number): Promise<boolean> {
+    if (!id) {
+      throw new NotFoundException('id is not found');
+    }
+    const leaveBalance =
+      await this.employeeLeaveBalanceRepository.getAllLeaveBalanceByEmployeeId(
+        id,
+      );    
+    for (const data of leaveBalance) {
+      const leaveBalance =
+        await this.employeeLeaveBalanceRepository.findLeaveBalanceById(data.id);
+      if (!leaveBalance) {
+        throw new NotFoundException('leave balance not found')
+      }
+      leaveBalance.status = false;
+      await this.employeeLeaveBalanceRepo.save(leaveBalance);
+    }
+    return true;
+  }
+
+  async createLeaveBalanceWhenRegisterEmployee(
+    employeeId: number,
+    roleId: number,
+  ): Promise<boolean> {
+    if (!employeeId) {
+      throw new NotFoundException('employee id not found');
+    }
+    if (!roleId) {
+      throw new NotFoundException('role id not found');
+    }
+
+    const leaveAllocationByRole =
+      await this.roleLeaveAllocationRepository.getAllLeaveAllocateByRoleId(
+        roleId,
+      );
+
+    const year = new Date().getFullYear();
+
+    const balances = leaveAllocationByRole.map((data) =>
+      this.employeeLeaveBalanceRepo.create({
+        employeeId,
+        leaveTypeId: data.leaveTypeId,
+        year,
+        allocatedDays: data.annualEntitlement ?? 0,
+        usedDays: 0,
+        remainingDays: data.annualEntitlement ?? 0,
+      }),
+    );
+
+    await this.employeeLeaveBalanceRepo.save(balances);
+
+    return true;
+  };
+
+
+  async updateLeaveBalanceWhenRegisterEmployee(
+    employeeId: number,
+    roleId: number,
+  ): Promise<boolean> {
+    if (!employeeId) {
+      throw new NotFoundException('employee id not found');
+    }
+    if (!roleId) {
+      throw new NotFoundException('role id not found');
+    }  
+    const balance =
+      await this.employeeLeaveBalanceRepository.getAllLeaveBalanceByEmployeeId(employeeId);
+
+      for(const bal of balance){
+            await this.employeeLeaveBalanceRepo.delete(bal.id)
+      };
+
+    
+    const leaveAllocationByRole =
+      await this.roleLeaveAllocationRepository.getAllLeaveAllocateByRoleId(
+        roleId,
+      );
+
+    const year = new Date().getFullYear();
+
+    const balances = leaveAllocationByRole.map((data) =>
+      this.employeeLeaveBalanceRepo.create({
+        employeeId,
+        leaveTypeId: data.leaveTypeId,
+        year,
+        allocatedDays: data.annualEntitlement ?? 0,
+        usedDays: 0,
+        remainingDays: data.annualEntitlement ?? 0,
+      }),
+    );
+
+    await this.employeeLeaveBalanceRepo.save(balances);
+
+    return true;
   }
 }

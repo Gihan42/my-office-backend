@@ -8,12 +8,12 @@ import { JobRoleRepository } from '../repository/job-role.repository';
 import { LeaveTypeRepository } from '../repository/leave-type.repository';
 import { JwtUtil } from '../util/jwt.util';
 import { LeaveRequestController } from '../controller/leave-request.controller';
-
+import { MailService } from '../service/mail.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([LeaveRequest])],
   exports: [TypeOrmModule],
-  providers:[LeaveRequestService,LeaveRequestRepository,EmployeeRepository,JobRoleRepository,LeaveTypeRepository,JwtUtil],
+  providers:[LeaveRequestService,LeaveRequestRepository,EmployeeRepository,JobRoleRepository,LeaveTypeRepository,JwtUtil,MailService],
   controllers:[LeaveRequestController]
 })
 export class LeaveRequestModule {}

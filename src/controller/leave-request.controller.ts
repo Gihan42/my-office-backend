@@ -56,7 +56,7 @@ export class LeaveRequestController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @HttpCode(HttpStatus.OK)
   async getAllRequestByEmployeeId(@Req() req: any): Promise<ResponseUtil> {
-    const empId = req.user.empId;
+    const empId = Number(req.user.id);
     const response =
       await this.leaveRequestService.getAllLeaveRequestByEmployeeId(empId);
     return new ResponseUtil(

@@ -6,7 +6,8 @@ import { JobRoleRepository } from '../repository/job-role.repository';
 import { EmployeeJobRoleRepository } from '../repository/employee-job-role-repository';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateEmployeeJobRoleDto } from '../dto/employee-job-role/create-employee-job-role.dto';
-
+import { EmployeeByRole } from '../repository/interface/employee-by-role.interface';
+import { RoleName } from '../entity/enum/role.enum';
 @Injectable()
 export class EmployeeJobRoleService {
   constructor(
@@ -32,7 +33,7 @@ export class EmployeeJobRoleService {
     if (!empId) {
       throw new NotFoundException('not asigned empId');
     }
-    
+
     const employeeJobRole =
       await this.employeeJobRoleRepository.findJobRoleByEmpId(empId);
 
@@ -47,5 +48,111 @@ export class EmployeeJobRoleService {
     }
 
     return { id: employeeJobRole.employeeId, roleName: jobRole[0].roleName };
+  }
+
+  async findCurrentJobRoleIdByEmployeeId(
+    empId: number,
+  ): Promise<number | null> {
+    if (!empId) {
+      return null;
+    }
+
+    const activeRole =
+      await this.employeeJobRoleRepository.findJobRoleByEmpIdAndStatus(empId);
+    if (activeRole?.jobRoleId != null) {
+      return Number(activeRole.jobRoleId);
+    }
+
+    const roles =
+      await this.employeeJobRoleRepository.findJobRoleByEmpId(empId);
+    if (roles && roles.length > 0 && roles[0].jobRoleId != null) {
+      return Number(roles[0].jobRoleId);
+    }
+
+    return null;
+  }
+
+  async getEmployeesByJobRoles(): Promise<EmployeeByRole[]> {
+    const jobRoles = await this.jobRoleRepository.getJobRoleNameAndId();
+    if (!jobRoles || jobRoles.length === 0) {
+      throw new NotFoundException('Job roles not found');
+    }
+
+    const allowedRoles: string[] = [
+      RoleName.MANAGER,
+      RoleName.TECHLEAD,
+      RoleName.DEVELOPER,
+      RoleName.DESIGNER,
+      RoleName.TESTER,
+      RoleName.PROJECT_MANAGER,
+      RoleName.ARCHITECTURE,
+    ];
+
+    const jobRoleIds = jobRoles
+      .filter((jr) => allowedRoles.includes(jr.jobRole))
+      .map((jr) => Number(jr.id));
+
+    if (jobRoleIds.length === 0) {
+      return [];
+    }
+
+    return this.employeeJobRoleRepository.getEmployeesByJobRoles(jobRoleIds);
+  }
+
+  async deleteJobRoleInEmployeeId(id: number): Promise<number> {
+    if (!id) {
+      throw new NotFoundException('employee id is not found');
+    }
+
+    const employeeJobRoles =
+      await this.employeeJobRoleRepository.findJobRoleByEmpId(id);
+
+    if (!employeeJobRoles || employeeJobRoles.length === 0) {
+      return 0;
+    }
+
+    const roleId = Number(employeeJobRoles[0].jobRoleId);
+
+    for (const jobRole of employeeJobRoles) {
+      await this.employeeJobRoleRepo.delete(jobRole.id);
+    }
+
+    return roleId;
+  }
+
+  async inactiveJobRoleInEmployeeId(id: number): Promise<number> {
+    if (!id) {
+      throw new NotFoundException('employee id is not found');
+    }
+    const employeJobRole =
+      await this.employeeJobRoleRepository.findJobRoleByEmpId(id);
+    if (!employeJobRole || employeJobRole.length === 0) {
+      return 0;
+    }
+    for (const data of employeJobRole) {
+      data.currentRole = false;
+      data.updatedAt = new Date();
+    }
+    const inactive = await this.employeeJobRoleRepo.save(employeJobRole);
+    return Number(inactive[0]?.jobRoleId ?? 0);
+  }
+
+  async updateEmployeeJobRoleWhenCreateEmployee(
+    employeeJobRoleDto: CreateEmployeeJobRoleDto,
+  ): Promise<boolean> {
+    //delete exsisting employee job role
+    const employeJobRole =
+      await this.employeeJobRoleRepository.findJobRoleByEmpId(
+        employeeJobRoleDto.employeeId,
+      );
+
+    for (const data of employeJobRole) {
+      await this.employeeJobRoleRepo.delete(data.id);
+    }
+    const employeeJobRole = this.employeeJobRoleRepo.create({
+      ...employeeJobRoleDto,
+    });
+    await this.employeeJobRoleRepo.save(employeeJobRole);
+    return true;
   }
 }

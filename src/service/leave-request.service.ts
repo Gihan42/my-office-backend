@@ -9,9 +9,11 @@ import { LeaveRequestRepository } from '../repository/leave-request.repository';
 import { CreateLeaveRequestDto } from '../dto/leave-request/create-leave-request.dto';
 import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception';
 import { LeaveRequestStatus } from '../entity/enum/leave-request-status';
-import {DepartmentLeaveSummary} from '../repository/interface/department-leave.interface'
+import { DepartmentLeaveSummary } from '../repository/interface/department-leave.interface';
 import { DepartmentLeaveGroup } from '../repository/interface/department-leave-group.interface';
 import { LeaveRequestDetails } from '../repository/interface/leave-request-details.interface';
+import { MailService } from './mail.service';
+
 @Injectable()
 export class LeaveRequestService {
   constructor(
@@ -21,6 +23,7 @@ export class LeaveRequestService {
     private readonly employeeRepository: EmployeeRepository,
     private readonly jobRoleRepository: JobRoleRepository,
     private readonly leaveTypeRepository: LeaveTypeRepository,
+    private readonly mailService: MailService,
   ) {}
 
   async createLeaveRequset(dto: CreateLeaveRequestDto): Promise<string> {
@@ -84,7 +87,24 @@ export class LeaveRequestService {
       exsist.cancelledAt = new Date();
       exsist.cancellationReason = cancellationReason;
       await this.leaveRequestRepo.save(exsist);
-      return 'Leave request cancel successfully ';
+
+      const employee = await this.employeeRepository.employeeFindById(
+        exsist.employeeId,
+      );
+
+      if (employee) {
+        await this.mailService.sendLeaveDecision({
+          to: employee.email,
+          employeeName: employee.fullName,
+          requestNo: exsist.requestNo,
+          fromDate: new Date(exsist.fromDate).toLocaleDateString('en-CA'),
+          toDate: new Date(exsist.toDate).toLocaleDateString('en-CA'),
+          decision: LeaveRequestStatus.CANCELED,
+          comment: cancellationReason,
+        });
+      }
+
+      return 'leave request is approved';
     }
   }
 
@@ -129,55 +149,58 @@ export class LeaveRequestService {
   async getCountInPendingStatusInLeaveRequest(): Promise<number> {
     return await this.leaveRequestRepository.getCountInPendingStatus();
   }
- async getDepartmentEmployeeLeaves(
-  fromDate: string,
-  toDate: string,
-): Promise<DepartmentLeaveGroup[]> {
-  const now = new Date();
-  const from =
-    fromDate ??
-    new Date(now.getFullYear(), now.getMonth(), 1).toLocaleDateString('en-CA');
-  const to =
-    toDate ??
-    new Date(now.getFullYear(), now.getMonth() + 1, 0).toLocaleDateString('en-CA');
+  async getDepartmentEmployeeLeaves(
+    fromDate: string,
+    toDate: string,
+  ): Promise<DepartmentLeaveGroup[]> {
+    const now = new Date();
+    const from =
+      fromDate ??
+      new Date(now.getFullYear(), now.getMonth(), 1).toLocaleDateString(
+        'en-CA',
+      );
+    const to =
+      toDate ??
+      new Date(now.getFullYear(), now.getMonth() + 1, 0).toLocaleDateString(
+        'en-CA',
+      );
 
-  const rows = await this.leaveRequestRepository.getDepartmentEmployeeLeaves(
-    from,
-    to,
-  );
+    const rows = await this.leaveRequestRepository.getDepartmentEmployeeLeaves(
+      from,
+      to,
+    );
 
-  const map = new Map<string, DepartmentLeaveGroup>();
+    const map = new Map<string, DepartmentLeaveGroup>();
 
-  for (const r of rows) {
-    const key = String(r.departmentId ?? 'none');
+    for (const r of rows) {
+      const key = String(r.departmentId ?? 'none');
 
-    if (!map.has(key)) {
-      map.set(key, {
-        departmentId: r.departmentId ? Number(r.departmentId) : null,
-        departmentName: r.departmentName,
-        totalLeaveDays: 0,
-        employees: [],
+      if (!map.has(key)) {
+        map.set(key, {
+          departmentId: r.departmentId ? Number(r.departmentId) : null,
+          departmentName: r.departmentName,
+          totalLeaveDays: 0,
+          employees: [],
+        });
+      }
+
+      const group = map.get(key)!;
+      const days = Number(r.totalLeaveDays);
+
+      group.totalLeaveDays += days;
+      group.employees.push({
+        employeeId: Number(r.employeeId),
+        employeeCode: r.employeeCode,
+        fullName: r.fullName,
+        leaveRequestCount: Number(r.leaveRequestCount),
+        totalLeaveDays: days,
       });
     }
 
-    const group = map.get(key)!;
-    const days = Number(r.totalLeaveDays);
-
-    group.totalLeaveDays += days;
-    group.employees.push({
-      employeeId: Number(r.employeeId),
-      employeeCode: r.employeeCode,
-      fullName: r.fullName,
-      leaveRequestCount: Number(r.leaveRequestCount),
-      totalLeaveDays: days,
-    });
+    return [...map.values()];
   }
 
-  return [...map.values()];
-}
-
-async getAllLeaveRequestDetails():Promise<LeaveRequestDetails[]>{
-  return await this.leaveRequestRepository.getAllLeaveRequestDetails();
-}
-  
+  async getAllLeaveRequestDetails(): Promise<LeaveRequestDetails[]> {
+    return await this.leaveRequestRepository.getAllLeaveRequestDetails();
+  }
 }

@@ -67,5 +67,14 @@ export class EmployeeLeaveBalanceRepository {
 
   async deleteAllLeaveBalances(): Promise<void> {
     await this.dataSource.query(`DELETE FROM employee_leave_balance`);
+  };
+
+  async getAllLeaveBalanceByEmployeeId(id:number):Promise<EmployeeLeaveBalance[]>{
+    return this.dataSource.query(`SELECT * FROM employee_leave_balance WHERE "employeeId"=$1 AND "status"=true`,[id])
+  };
+
+  async findLeaveBalanceById(id:number):Promise<EmployeeLeaveBalance|null>{
+    const row =await this.dataSource.query(`SELECT * FROM employee_leave_balance WHERE "id"=$1 AND "status"=true`,[id]);
+    return row[0] ?? null;
   }
 }

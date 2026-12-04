@@ -20,7 +20,8 @@ import { JwtUtil } from '../util/jwt.util';
     EmployeeJobRoleRepository,
     LeaveAllocateRepository,
     LeaveTypeRepository,
-    JwtUtil
+    JwtUtil,
+    LeaveAllocateRepository
   ],
   controllers: [EmployeeLeaveBalanceController],
 })

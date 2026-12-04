@@ -11,6 +11,9 @@ import {
   Delete,
   Get,
   Query,
+  Patch,
+  ParseIntPipe,
+  ParseEnumPipe,
 } from '@nestjs/common';
 import { EmployeeService } from '../service/employee.service';
 import { CreateEmployeeDto } from '../dto/employee/create-employee.dto';
@@ -20,24 +23,29 @@ import { GoogleAuthDto } from '../dto/authentication-request/google-auth.dto';
 import { JwtAuthGuard } from '../auth-guards/jwt.guard';
 import { Roles } from '../auth-guards/roles.decorator';
 import { RolesGuard } from '../auth-guards/role.guard';
+import { RefreshTokenDto } from '../dto/refresh-token.dto';
+import { UpdateEmployeeDto } from '../dto/employee/update-employee.dto';
 
 @Controller('employee')
 export class EmployeeController {
   constructor(private readonly employeeService: EmployeeService) {}
 
-  @Get('/sample')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('Manager')
-  @HttpCode(HttpStatus.OK)
-  async sampleGet(): Promise<string> {
-    console.log('awa');
-    return 'ok';
-  }
-
   @Post('/register')
   @HttpCode(HttpStatus.CREATED)
   async registerEmployee(@Body() dto: CreateEmployeeDto) {
     const empResponse = await this.employeeService.registereEmployee(dto);
+    return new ResponseUtil(201, 'Create Employee', empResponse);
+  }
+
+  @Post('/create/:role')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('Manager', 'Hr')
+  @HttpCode(HttpStatus.CREATED)
+  async createEmployee(
+    @Body() dto: CreateEmployeeDto,
+    @Param('role') role: string,
+  ) {
+    const empResponse = await this.employeeService.createEmployee(dto, role);
     return new ResponseUtil(201, 'Create Employee', empResponse);
   }
 
@@ -78,5 +86,64 @@ export class EmployeeController {
   async googleAuth(@Body() dto: GoogleAuthDto) {
     const data = await this.employeeService.googleAuth(dto.idToken);
     return { data };
+  }
+
+  @Post('/refresh')
+  @HttpCode(HttpStatus.OK)
+  async refresh(@Body() dto: RefreshTokenDto): Promise<ResponseUtil> {
+    const response = await this.employeeService.refreshTokens(dto.refreshToken);
+    return new ResponseUtil(200, 'Token refreshed', response);
+  }
+
+  @Post('/logout')
+  @HttpCode(HttpStatus.OK)
+  async logout(@Body() dto: RefreshTokenDto): Promise<ResponseUtil> {
+    const response = await this.employeeService.logout(dto.refreshToken);
+    return new ResponseUtil(200, 'Logout successful', response);
+  }
+
+  @Put('/update/:id/:role')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('Manager', 'Hr')
+  @HttpCode(HttpStatus.OK)
+  async updateEmployee(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('role') role: string,
+    @Body() dto: UpdateEmployeeDto,
+  ): Promise<ResponseUtil> {
+
+    const response = await this.employeeService.updateEmployee(id, role, dto);
+    return new ResponseUtil(200, 'update employee', response);
+  }
+
+  @Delete('/delete/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('Manager', 'Hr')
+  @HttpCode(HttpStatus.OK)
+  async deleteEmployee(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<ResponseUtil> {
+    const response = await this.employeeService.deleteEmployee(id);
+    return new ResponseUtil(200, 'delete employee', response);
+  }
+
+  @Patch('/inactive/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('Manager', 'Hr')
+  @HttpCode(HttpStatus.OK)
+  async inactiveEmployee(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<ResponseUtil> {
+    const response = await this.employeeService.inactiveEmployee(id);
+    return new ResponseUtil(200, 'employee is inactive ', response);
+  }
+
+  @Get('/all/employees')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('Manager', 'Hr')
+  @HttpCode(HttpStatus.OK)
+  async getAllEmployee(): Promise<ResponseUtil> {
+    const response = await this.employeeService.getAllEmployee();
+    return new ResponseUtil(200, 'get all employee ', response);
   }
 }
