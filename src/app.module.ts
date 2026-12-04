@@ -31,20 +31,52 @@ import { UserCredentionalModule } from './module/user-credential.module';
 
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        type: 'postgres',
-        host: config.get<string>('DB_HOST', 'localhost'),
-        port: Number(config.get<string>('DB_PORT', '5432')),
-        username: config.get<string>('DB_USERNAME'),
-        password: config.get<string>('DB_PASSWORD'),
-        database: config.get<string>('DB_NAME'),
+      // useFactory: (config: ConfigService) => ({
+      //   type: 'postgres',
+      //   host: config.get<string>('DB_HOST', 'localhost'),
+      //   port: Number(config.get<string>('DB_PORT', '5432')),
+      //   username: config.get<string>('DB_USERNAME'),
+      //   password: config.get<string>('DB_PASSWORD'),
+      //   database: config.get<string>('DB_NAME'),
+      //   ssl: {
+      //     rejectUnauthorized: false,
+      //   },
 
-        autoLoadEntities: true,
+      //   autoLoadEntities: true,
 
-        // Development only: sync entity changes automatically.
-        synchronize: true,
-      }),
-    }),
+      //   // Development only: sync entity changes automatically.
+      //   synchronize: true,
+      // }),
+      useFactory: (config: ConfigService) => {
+    const dbConfig = {
+      type: 'postgres' as const,
+      host: config.get<string>('DB_HOST'),
+      port: Number(config.get<string>('DB_PORT')),
+      username: config.get<string>('DB_USERNAME'),
+      password: config.get<string>('DB_PASSWORD'),
+      database: config.get<string>('DB_NAME') || 'my_office',
+
+      ssl: {
+        rejectUnauthorized: false,
+      },
+
+      autoLoadEntities: true,
+      synchronize: false,
+    };
+
+    
+    console.log('DATABASE CONFIG:', {
+      host: dbConfig.host,
+      port: dbConfig.port,
+      username: dbConfig.username,
+      database: dbConfig.database,
+      ssl: !!dbConfig.ssl,
+    });
+
+    return dbConfig;
+  },
+}),
+
 
     EmployeeModule,
     JobRoleModule,
@@ -59,7 +91,7 @@ import { UserCredentionalModule } from './module/user-credential.module';
     DepartmentModules,
     MailModule,
     AuthModule,
-    UserCredentionalModule
+    UserCredentionalModule,
   ],
   controllers: [AppController],
   providers: [AppService],
