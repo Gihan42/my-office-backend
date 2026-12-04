@@ -14,9 +14,6 @@ export class CreateRoleLeaveAllocationDto {
   @IsNumber()
   annualEntitlement: number;
 
-  @IsNumber()
-  effectiveYear: number;
-
   @IsBoolean()
   @IsOptional()
   status?: boolean;

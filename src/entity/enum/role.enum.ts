@@ -5,5 +5,7 @@ DEVELOPER='Developer',
 DESIGNER='Designer',
 TESTER='Tester',
 PROJECT_MANAGER='Project_Manager',
-EMPLOYEE='Employee'
+EMPLOYEE='Employee',
+HR='Hr',
+ARCHITECTURE ='Architecture' 
 }

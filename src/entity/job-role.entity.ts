@@ -1,3 +1,4 @@
+import { AutoMap } from '@automapper/classes';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -15,12 +16,15 @@ export class JobRole {
   @PrimaryGeneratedColumn({ type: 'bigint' })
   id: number;
 
+  @AutoMap()
   @Column({ type: 'varchar', unique: true })
   roleName: string;
 
+  @AutoMap()
   @Column({ type: 'varchar', nullable: true })
   description: string;
 
+  @AutoMap()
   @Column({ type: 'boolean', default: true })
   status: boolean;
 
