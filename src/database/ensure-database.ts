@@ -14,7 +14,7 @@ export async function ensureDatabaseExists(): Promise<void> {
     port: Number(process.env.DB_PORT || 5432),
     user: process.env.DB_USERNAME,
     password: process.env.DB_PASSWORD,
-    database: 'postgres',
+    database: process.env.DB_NAME||'my_office',
   });
 
   await client.connect();
