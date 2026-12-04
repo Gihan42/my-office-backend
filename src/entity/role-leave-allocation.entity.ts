@@ -24,8 +24,6 @@ export class RoleLeaveAllocation {
   @Column({ type: 'int' })
   annualEntitlement: number;
 
-  @Column({ type: 'int' })
-  effectiveYear: number;
 
   @Column({ type: 'boolean', default: true })
   status: boolean;

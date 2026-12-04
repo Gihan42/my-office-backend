@@ -3,6 +3,7 @@ import {
   IsEmail,
   IsDateString,
   IsBoolean,
+  IsNumber,
   IsOptional,
   MinLength,
 } from 'class-validator';
@@ -59,4 +60,14 @@ export class CreateEmployeeDto {
   @AutoMap()
   @IsOptional()
   status?: boolean;
+
+  @IsBoolean()
+  @AutoMap()
+  @IsOptional()
+  googleAccount: boolean;
+
+  @IsNumber()
+  @AutoMap()
+  @IsOptional()
+  departmentId?: number;
 }

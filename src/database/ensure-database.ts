@@ -1,4 +1,3 @@
-
 import 'dotenv/config';
 import { Client } from 'pg';
 
@@ -14,7 +13,14 @@ export async function ensureDatabaseExists(): Promise<void> {
     port: Number(process.env.DB_PORT || 5432),
     user: process.env.DB_USERNAME,
     password: process.env.DB_PASSWORD,
-    database: 'postgres',
+    // Connect to default database first
+    database: 'defaultdb',
+
+    // Aiven SSL configuration
+    ssl: {
+      rejectUnauthorized: false,
+    },
+    //database:process.env.DB_NAME|| 'postgres',
   });
 
   await client.connect();
