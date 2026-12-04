@@ -14,7 +14,7 @@ export async function ensureDatabaseExists(): Promise<void> {
     user: process.env.DB_USERNAME,
     password: process.env.DB_PASSWORD,
     // Connect to default database first
-    database: 'defaultdb',
+     database: process.env.DB_NAME||'my_office',
 
     // Aiven SSL configuration
     ssl: {
