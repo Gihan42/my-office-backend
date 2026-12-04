@@ -15,8 +15,14 @@ export class RoleSeeder implements OnModuleInit{
     private readonly jobRoleRepo:Repository<JobRole>
   ) {}
 
-   async onModuleInit() {
-    await this.seed();
+  async onModuleInit() {
+    try {
+      await this.seed();
+    } catch (error) {
+      this.logger.warn(
+        `Role seed skipped: ${error instanceof Error ? error.message : error}`,
+      );
+    }
   }
   async seed() {
   for (const roleName of Object.values(RoleName)) {

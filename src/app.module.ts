@@ -48,33 +48,43 @@ import { UserCredentionalModule } from './module/user-credential.module';
       //   synchronize: true,
       // }),
       useFactory: (config: ConfigService) => {
-    const dbConfig = {
-      type: 'postgres' as const,
-      host: config.get<string>('DB_HOST'),
-      port: Number(config.get<string>('DB_PORT')),
-      username: config.get<string>('DB_USERNAME'),
-      password: config.get<string>('DB_PASSWORD'),
-      database: config.get<string>('DB_NAME') || 'my_office',
+        const host = config.get<string>('DB_HOST') || 'localhost';
+        const port = Number(config.get<string>('DB_PORT') || 5432);
+        const dbSsl = config.get<string>('DB_SSL');
+        const ssl =
+          dbSsl === 'false'
+            ? false
+            : dbSsl === 'true' || (host !== 'localhost' && host !== '127.0.0.1')
+              ? { rejectUnauthorized: false }
+              : false;
 
-      ssl: {
-        rejectUnauthorized: false,
+        const dbConfig = {
+          type: 'postgres' as const,
+          host,
+          port,
+          username: config.get<string>('DB_USERNAME'),
+          password: config.get<string>('DB_PASSWORD'),
+          database: config.get<string>('DB_NAME') || 'my_office',
+          ssl,
+          autoLoadEntities: true,
+          synchronize: config.get<string>('DB_SYNCHRONIZE') !== 'false',
+          extra: {
+            max: 5,
+            connectionTimeoutMillis: 10000,
+          },
+        };
+
+        console.log('DATABASE CONFIG:', {
+          host: dbConfig.host,
+          port: dbConfig.port,
+          username: dbConfig.username,
+          database: dbConfig.database,
+          ssl: !!dbConfig.ssl,
+          synchronize: dbConfig.synchronize,
+        });
+
+        return dbConfig;
       },
-
-      autoLoadEntities: true,
-      synchronize: false,
-    };
-
-    
-    console.log('DATABASE CONFIG:', {
-      host: dbConfig.host,
-      port: dbConfig.port,
-      username: dbConfig.username,
-      database: dbConfig.database,
-      ssl: !!dbConfig.ssl,
-    });
-
-    return dbConfig;
-  },
 }),
 
 

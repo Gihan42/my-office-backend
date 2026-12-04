@@ -21,7 +21,13 @@ export class RoleLeaveAllocateSeeder implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    await this.seed();
+    try {
+      await this.seed();
+    } catch (error) {
+      this.logger.warn(
+        `Role leave allocation seed skipped: ${error instanceof Error ? error.message : error}`,
+      );
+    }
   }
 
   async seed(): Promise<void> {
