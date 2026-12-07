@@ -6,12 +6,13 @@ import {
   UpdateDateColumn,
   OneToMany,
 } from 'typeorm';
-import { EmployeeJobRole } from './employee-job-role.entity';
-import { UserSystemRole } from './user-system-role.entity';
-import { EmployeeLeaveBalance } from './employee-leave-balance.entity';
-import { LeaveRequest } from './leave-request.entity';
-import { LeaveApproval } from './leave-approval.entity';
-import { Department } from './department.entity';
+import { EmployeeJobRole } from './employee-job-role.entity.js';
+import { UserSystemRole } from './user-system-role.entity.js';
+import { EmployeeLeaveBalance } from './employee-leave-balance.entity.js';
+import { LeaveRequest } from './leave-request.entity.js';
+import { LeaveApproval } from './leave-approval.entity.js';
+import { Department } from './department.entity.js';
+import type { Relation } from 'typeorm';
 import { ManyToOne, JoinColumn } from 'typeorm';
 
 @Entity('employee')
@@ -65,19 +66,19 @@ export class Employee {
   updatedAt: Date;
 
   @OneToMany(() => EmployeeJobRole, (ejr) => ejr.employee)
-  jobRoles: EmployeeJobRole[];
+  jobRoles: Relation<EmployeeJobRole[]>;
 
   @OneToMany(() => UserSystemRole, (usr) => usr.employee)
-  systemRoles: UserSystemRole[];
+  systemRoles: Relation<UserSystemRole[]>;
 
   @OneToMany(() => EmployeeLeaveBalance, (elb) => elb.employee)
-  leaveBalances: EmployeeLeaveBalance[];
+  leaveBalances: Relation<EmployeeLeaveBalance[]>;
 
   @OneToMany(() => LeaveRequest, (lr) => lr.employee)
-  leaveRequests: LeaveRequest[];
+  leaveRequests: Relation<LeaveRequest[]>;
 
   @OneToMany(() => LeaveApproval, (la) => la.actionByEmployee)
-  leaveApprovals: LeaveApproval[];
+  leaveApprovals: Relation<LeaveApproval[]>;
    @Column({ type: 'bigint', nullable: true })
   departmentId: number;
 
@@ -86,5 +87,5 @@ export class Employee {
     nullable: true,
   })
   @JoinColumn({ name: 'departmentId' })
-  department: Department;
+  department: Relation<Department>;
 }

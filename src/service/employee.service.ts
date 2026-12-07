@@ -3,30 +3,30 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { EmployeeRepository } from '../repository/employee.repository';
-import { CreateEmployeeDto } from '../dto/employee/create-employee.dto';
-import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception';
-import { Employee } from '../entity/employee.entity';
+import { EmployeeRepository } from '../repository/employee.repository.js';
+import { CreateEmployeeDto } from '../dto/employee/create-employee.dto.js';
+import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception.js';
+import { Employee } from '../entity/employee.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
-import { JobRoleService } from './jobRole.service';
-import { RoleName } from '../entity/enum/role.enum';
-import { EmployeeJobRoleService } from './employee-job-role.service';
-import { CreateEmployeeJobRoleDto } from '../dto/employee-job-role/create-employee-job-role.dto';
-import { LoginResponse } from '../util/response/login.response';
-import { JwtUtil } from '../util/jwt.util';
-import { AuthenticationRequestDTO } from '../dto/authentication-request/crete-authentication.dto';
+import { JobRoleService } from './jobRole.service.js';
+import { RoleName } from '../entity/enum/role.enum.js';
+import { EmployeeJobRoleService } from './employee-job-role.service.js';
+import { CreateEmployeeJobRoleDto } from '../dto/employee-job-role/create-employee-job-role.dto.js';
+import { LoginResponse } from '../util/response/login.response.js';
+import { JwtUtil } from '../util/jwt.util.js';
+import { AuthenticationRequestDTO } from '../dto/authentication-request/crete-authentication.dto.js';
 import { UnauthorizedException } from '@nestjs/common';
-import { FirebaseAdminService } from '../firebase/firebase-admin.service';
-import { DepartmentRepository } from '../repository/department.repository';
-import { UserCredentionalService } from './user-credentional.service';
-import { EmployeeLeaveBalanceService } from './employee-leave-balance.service';
-import { UpdateEmployeeDto } from '../dto/employee/update-employee.dto';
-import { CustomIllegalArgumentException } from '../util/exceptions/custom-exceptions/custom-illegal-arg.exception';
-import { CustomBadRequestException } from '../util/exceptions/custom-exceptions/custom-bad-request.exception';
-import { UserSystemRoleService } from './user-system-role.service';
-import { EmployeeRoleRow } from '../repository/interface/employee-role-row.interface';
+import { FirebaseAdminService } from '../firebase/firebase-admin.service.js';
+import { DepartmentRepository } from '../repository/department.repository.js';
+import { UserCredentionalService } from './user-credentional.service.js';
+import { EmployeeLeaveBalanceService } from './employee-leave-balance.service.js';
+import { UpdateEmployeeDto } from '../dto/employee/update-employee.dto.js';
+import { CustomIllegalArgumentException } from '../util/exceptions/custom-exceptions/custom-illegal-arg.exception.js';
+import { CustomBadRequestException } from '../util/exceptions/custom-exceptions/custom-bad-request.exception.js';
+import { UserSystemRoleService } from './user-system-role.service.js';
+import { EmployeeRoleRow } from '../repository/interface/employee-role-row.interface.js';
 
 @Injectable()
 export class EmployeeService {

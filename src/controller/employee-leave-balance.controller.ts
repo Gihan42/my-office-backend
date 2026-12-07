@@ -7,11 +7,11 @@ import {
   Req,
   Get,
 } from '@nestjs/common';
-import { EmployeeLeaveBalanceService } from '../service/employee-leave-balance.service';
-import { JwtAuthGuard } from '../auth-guards/jwt.guard';
-import { RolesGuard } from '../auth-guards/role.guard';
-import { Roles } from '../auth-guards/roles.decorator';
-import { ResponseUtil } from '../util/response/response.util';
+import { EmployeeLeaveBalanceService } from '../service/employee-leave-balance.service.js';
+import { JwtAuthGuard } from '../auth-guards/jwt.guard.js';
+import { RolesGuard } from '../auth-guards/role.guard.js';
+import { Roles } from '../auth-guards/roles.decorator.js';
+import { ResponseUtil } from '../util/response/response.util.js';
 
 @Controller('employee-leave-balance')
 export class EmployeeLeaveBalanceController {

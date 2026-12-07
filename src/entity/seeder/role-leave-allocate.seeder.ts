@@ -2,10 +2,10 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { JobRole } from '../job-role.entity';
-import { LeaveType } from '../leave-type.entity';
-import { RoleLeaveAllocation } from '../role-leave-allocation.entity';
-import { RoleName } from '../enum/role.enum';
+import { JobRole } from '../job-role.entity.js';
+import { LeaveType } from '../leave-type.entity.js';
+import { RoleLeaveAllocation } from '../role-leave-allocation.entity.js';
+import { RoleName } from '../enum/role.enum.js';
 
 @Injectable()
 export class RoleLeaveAllocateSeeder implements OnModuleInit {

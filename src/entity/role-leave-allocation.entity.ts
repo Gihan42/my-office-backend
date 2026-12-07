@@ -7,8 +7,9 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import { JobRole } from './job-role.entity';
-import { LeaveType } from './leave-type.entity';
+import { JobRole } from './job-role.entity.js';
+import { LeaveType } from './leave-type.entity.js';
+import type { Relation } from 'typeorm';
 
 @Entity('role_leave_allocation')
 export class RoleLeaveAllocation {
@@ -38,11 +39,11 @@ export class RoleLeaveAllocation {
     onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'jobRoleId' })
-  jobRole: JobRole;
+  jobRole: Relation<JobRole>;
 
   @ManyToOne(() => LeaveType, (lt) => lt.roleAllocations, {
     onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'leaveTypeId' })
-  leaveType: LeaveType;
+  leaveType: Relation<LeaveType>;
 }

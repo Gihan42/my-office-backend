@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { JobRole } from '../entity/job-role.entity';
+import { JobRole } from '../entity/job-role.entity.js';
 import { plainToInstance } from 'class-transformer';
-import { JobRoleView } from './interface/job-role-view.interface';
+import { JobRoleView } from './interface/job-role-view.interface.js';
 @Injectable()
 export class JobRoleRepository {
   constructor(private readonly dataSource: DataSource) {}

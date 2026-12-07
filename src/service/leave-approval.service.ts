@@ -1,16 +1,16 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { LeaveApproval } from '../entity/leave-approval.entity';
+import { LeaveApproval } from '../entity/leave-approval.entity.js';
 import { Repository } from 'typeorm';
-import { LeaveApprovalRepository } from '../repository/leave-approval.respository';
-import { LeaveRequestRepository } from '../repository/leave-request.repository';
-import { EmployeeLeaveBalanceRepository } from '../repository/employee-leave-balance.repository';
-import { CreateLeaveApprovalDto } from '../dto/leave-approval/create-leave-approval.dto';
-import { EmployeeLeaveBalance } from '../entity/employee-leave-balance.entity';
-import { LeaveRequest } from '../entity/leave-request.entity';
-import { LeaveRequestStatus } from '../entity/enum/leave-request-status';
-import { MailService } from './mail.service';
-import { EmployeeRepository } from '../repository/employee.repository';
+import { LeaveApprovalRepository } from '../repository/leave-approval.respository.js';
+import { LeaveRequestRepository } from '../repository/leave-request.repository.js';
+import { EmployeeLeaveBalanceRepository } from '../repository/employee-leave-balance.repository.js';
+import { CreateLeaveApprovalDto } from '../dto/leave-approval/create-leave-approval.dto.js';
+import { EmployeeLeaveBalance } from '../entity/employee-leave-balance.entity.js';
+import { LeaveRequest } from '../entity/leave-request.entity.js';
+import { LeaveRequestStatus } from '../entity/enum/leave-request-status.js';
+import { MailService } from './mail.service.js';
+import { EmployeeRepository } from '../repository/employee.repository.js';
 
 @Injectable()
 export class LeaveApprovalService {

@@ -7,9 +7,10 @@ import {
   UpdateDateColumn,
   OneToMany,
 } from 'typeorm';
-import { EmployeeJobRole } from './employee-job-role.entity';
-import { RoleLeaveAllocation } from './role-leave-allocation.entity';
-import { LeaveRequest } from './leave-request.entity';
+import { EmployeeJobRole } from './employee-job-role.entity.js';
+import { RoleLeaveAllocation } from './role-leave-allocation.entity.js';
+import { LeaveRequest } from './leave-request.entity.js';
+import type { Relation } from 'typeorm';
 
 @Entity('job_role')
 export class JobRole {
@@ -35,11 +36,11 @@ export class JobRole {
   updatedAt: Date;
 
   @OneToMany(() => EmployeeJobRole, (ejr) => ejr.jobRole)
-  employees: EmployeeJobRole[];
+  employees: Relation<EmployeeJobRole[]>;
 
   @OneToMany(() => RoleLeaveAllocation, (rla) => rla.jobRole)
-  leaveAllocations: RoleLeaveAllocation[];
+  leaveAllocations: Relation<RoleLeaveAllocation[]>;
 
   @OneToMany(() => LeaveRequest, (lr) => lr.jobRole)
-  leaveRequests: LeaveRequest[];
+  leaveRequests: Relation<LeaveRequest[]>;
 }

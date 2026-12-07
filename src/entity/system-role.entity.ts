@@ -6,7 +6,8 @@ import {
   UpdateDateColumn,
   OneToMany,
 } from 'typeorm';
-import { UserSystemRole } from './user-system-role.entity';
+import { UserSystemRole } from './user-system-role.entity.js';
+import type { Relation } from 'typeorm';
 
 @Entity('system_role')
 export class SystemRole {
@@ -29,5 +30,5 @@ export class SystemRole {
   updatedAt: Date;
 
   @OneToMany(() => UserSystemRole, (usr) => usr.systemRole)
-  userAssignments: UserSystemRole[];
+  userAssignments: Relation<UserSystemRole[]>;
 }

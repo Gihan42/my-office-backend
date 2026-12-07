@@ -3,11 +3,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { randomInt } from 'crypto';
-import { Employee } from '../entity/employee.entity';
-import { PasswordResetOtp } from '../entity/password-reset-otp.entity';
-import { MailService } from '../service/mail.service';
-import { ResetPasswordDto } from '../dto/change-password/reset-password.dto';
-import { VerifyOtpDto } from '../dto/change-password/verify-otp.dto';
+import { Employee } from '../entity/employee.entity.js';
+import { PasswordResetOtp } from '../entity/password-reset-otp.entity.js';
+import { MailService } from '../service/mail.service.js';
+import { ResetPasswordDto } from '../dto/change-password/reset-password.dto.js';
+import { VerifyOtpDto } from '../dto/change-password/verify-otp.dto.js';
 
 
 @Injectable()

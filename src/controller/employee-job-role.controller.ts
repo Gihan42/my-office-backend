@@ -12,8 +12,8 @@ import {
   Get,
   Query,ParseIntPipe 
 } from '@nestjs/common';
-import { EmployeeJobRoleService } from '../service/employee-job-role.service';
-import { ResponseUtil } from '../util/response/response.util';
+import { EmployeeJobRoleService } from '../service/employee-job-role.service.js';
+import { ResponseUtil } from '../util/response/response.util.js';
 
 @Controller('employee-job-role')
 export class EmployeeJobRoleController {

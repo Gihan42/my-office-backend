@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { DataSource } from "typeorm";
-import { UserSystemRole } from "../entity/user-system-role.entity";
+import { UserSystemRole } from "../entity/user-system-role.entity.js";
 
 @Injectable()
 export class UserSystemRoleRepository{

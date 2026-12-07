@@ -12,11 +12,11 @@ import {
   Get,
   Query,
 } from '@nestjs/common';
-import { JobRoleService } from '../service/jobRole.service';
-import { JwtAuthGuard } from '../auth-guards/jwt.guard';
-import { Roles } from '../auth-guards/roles.decorator';
-import { RolesGuard } from '../auth-guards/role.guard';
-import { ResponseUtil } from '../util/response/response.util';
+import { JobRoleService } from '../service/jobRole.service.js';
+import { JwtAuthGuard } from '../auth-guards/jwt.guard.js';
+import { Roles } from '../auth-guards/roles.decorator.js';
+import { RolesGuard } from '../auth-guards/role.guard.js';
+import { ResponseUtil } from '../util/response/response.util.js';
 
 @Controller('/job-role')
 export class JobRoleController {

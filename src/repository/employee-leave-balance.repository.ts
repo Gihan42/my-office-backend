@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { EmployeeLeaveBalance } from '../entity/employee-leave-balance.entity';
-import { EmployeeLeaveBalanceView } from '../repository/interface/employee-leave-balance-view.interface';
+import { EmployeeLeaveBalance } from '../entity/employee-leave-balance.entity.js';
+import { EmployeeLeaveBalanceView } from '../repository/interface/employee-leave-balance-view.interface.js';
 
 @Injectable()
 export class EmployeeLeaveBalanceRepository {

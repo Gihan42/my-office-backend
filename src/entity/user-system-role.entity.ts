@@ -5,8 +5,9 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import { Employee } from './employee.entity';
-import { SystemRole } from './system-role.entity';
+import { Employee } from './employee.entity.js';
+import { SystemRole } from './system-role.entity.js';
+import type { Relation } from 'typeorm';
 
 @Entity('user_system_role')
 export class UserSystemRole {
@@ -30,11 +31,11 @@ export class UserSystemRole {
 
   @ManyToOne(() => Employee, (e) => e.systemRoles, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'employeeId' })
-  employee: Employee;
+  employee: Relation<Employee>;
 
   @ManyToOne(() => SystemRole, (sr) => sr.userAssignments, {
     onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'systemRoleId' })
-  systemRole: SystemRole;
+  systemRole: Relation<SystemRole>;
 }

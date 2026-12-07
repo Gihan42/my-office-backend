@@ -7,17 +7,17 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 import { EntityPropertyNotFoundError, QueryFailedError } from 'typeorm';
-import { ResponseUtil } from '../response/response.util';
+import { ResponseUtil } from '../response/response.util.js';
 
 // Custom exceptions
-import { CustomAlreadyExistException } from './custom-exceptions/custom-already-exist.exception';
-import { CustomBadCredentialsException } from './custom-exceptions/custom-bad-credentials.exception';
-import { CustomIllegalArgumentException } from './custom-exceptions/custom-illegal-arg.exception';
-import { CustomIOException } from './custom-exceptions/custom-io.exception';
-import { CustomNotFoundException } from './custom-exceptions/custom-not-found.exception';
-import { CustomBadRequestException } from './custom-exceptions/custom-bad-request.exception';
-import { CustomNoContentException } from './custom-exceptions/custom-no-content.exception';
-import { CustomUnauthorizedException } from './custom-exceptions/custom-unauthorized.exception';
+import { CustomAlreadyExistException } from './custom-exceptions/custom-already-exist.exception.js';
+import { CustomBadCredentialsException } from './custom-exceptions/custom-bad-credentials.exception.js';
+import { CustomIllegalArgumentException } from './custom-exceptions/custom-illegal-arg.exception.js';
+import { CustomIOException } from './custom-exceptions/custom-io.exception.js';
+import { CustomNotFoundException } from './custom-exceptions/custom-not-found.exception.js';
+import { CustomBadRequestException } from './custom-exceptions/custom-bad-request.exception.js';
+import { CustomNoContentException } from './custom-exceptions/custom-no-content.exception.js';
+import { CustomUnauthorizedException } from './custom-exceptions/custom-unauthorized.exception.js';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {

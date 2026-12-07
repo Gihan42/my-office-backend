@@ -14,11 +14,11 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 
-import { AuthService } from '../service/auth.service';
-import { ForgotPasswordDto } from '../dto/change-password/forgot-password.dto';
-import { ResetPasswordDto } from '../dto/change-password/reset-password.dto';
-import { ResponseUtil } from '../util/response/response.util';
-import { VerifyOtpDto } from '../dto/change-password/verify-otp.dto';
+import { AuthService } from '../service/auth.service.js';
+import { ForgotPasswordDto } from '../dto/change-password/forgot-password.dto.js';
+import { ResetPasswordDto } from '../dto/change-password/reset-password.dto.js';
+import { ResponseUtil } from '../util/response/response.util.js';
+import { VerifyOtpDto } from '../dto/change-password/verify-otp.dto.js';
 @Controller('/auth')
 export class AuthController {
   constructor(private authService: AuthService) {}

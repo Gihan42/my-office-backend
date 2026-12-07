@@ -12,13 +12,13 @@ import {
   Get,
   Query,
 } from '@nestjs/common';
-import { JwtAuthGuard } from '../auth-guards/jwt.guard';
-import { Roles } from '../auth-guards/roles.decorator';
-import { RolesGuard } from '../auth-guards/role.guard';
-import { LeaveTypeService } from '../service/leave-type.service';
-import { CreateLeaveTypeDto } from '../dto/leave-type/create-leave-type.dto';
-import { ResponseUtil } from '../util/response/response.util';
-import { UpdateLeaveTypeDto } from '../dto/leave-type/update-leave-type.dto';
+import { JwtAuthGuard } from '../auth-guards/jwt.guard.js';
+import { Roles } from '../auth-guards/roles.decorator.js';
+import { RolesGuard } from '../auth-guards/role.guard.js';
+import { LeaveTypeService } from '../service/leave-type.service.js';
+import { CreateLeaveTypeDto } from '../dto/leave-type/create-leave-type.dto.js';
+import { ResponseUtil } from '../util/response/response.util.js';
+import { UpdateLeaveTypeDto } from '../dto/leave-type/update-leave-type.dto.js';
 
 @Controller('leave-type')
 export class LeaveTypeController {

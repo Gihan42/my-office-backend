@@ -1,6 +1,5 @@
-const main = require('../dist/main');
+import main from '../dist/main.js';
 
-module.exports = async function handler(req, res) {
-  const fn = main.default || main;
-  return fn(req, res);
-};
+export default async function handler(req, res) {
+  return main(req, res);
+}

@@ -5,18 +5,18 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { RoleLeaveAllocation } from '../entity/role-leave-allocation.entity';
+import { RoleLeaveAllocation } from '../entity/role-leave-allocation.entity.js';
 import { Repository } from 'typeorm';
-import { LeaveAllocateRepository } from '../repository/leave-allocate.repository';
-import { JobRoleRepository } from '../repository/job-role.repository';
-import { LeaveTypeRepository } from '../repository/leave-type.repository';
-import { CreateRoleLeaveAllocationDto } from '../dto/role-leave-allocation/create-role-leave-allocation.dto';
-import { UpdateRoleLeaveAllocationDto } from '../dto/role-leave-allocation/update-role-leave-allocation.dto';
-import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception';
-import { RoleLeaveAllocationView } from '../repository/interface/role-leave-allocation-view.interface';
-import { CustomIllegalArgumentException } from '../util/exceptions/custom-exceptions/custom-illegal-arg.exception';
-import { EmployeeLeaveBalanceService } from './employee-leave-balance.service';
-import { EmployeeJobRoleRepository } from '../repository/employee-job-role-repository';
+import { LeaveAllocateRepository } from '../repository/leave-allocate.repository.js';
+import { JobRoleRepository } from '../repository/job-role.repository.js';
+import { LeaveTypeRepository } from '../repository/leave-type.repository.js';
+import { CreateRoleLeaveAllocationDto } from '../dto/role-leave-allocation/create-role-leave-allocation.dto.js';
+import { UpdateRoleLeaveAllocationDto } from '../dto/role-leave-allocation/update-role-leave-allocation.dto.js';
+import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception.js';
+import { RoleLeaveAllocationView } from '../repository/interface/role-leave-allocation-view.interface.js';
+import { CustomIllegalArgumentException } from '../util/exceptions/custom-exceptions/custom-illegal-arg.exception.js';
+import { EmployeeLeaveBalanceService } from './employee-leave-balance.service.js';
+import { EmployeeJobRoleRepository } from '../repository/employee-job-role-repository.js';
 
 @Injectable()
 export class LeaveAllocateService {

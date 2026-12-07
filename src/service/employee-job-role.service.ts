@@ -1,13 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { JobRole } from '../entity/job-role.entity';
-import { EmployeeJobRole } from '../entity/employee-job-role.entity';
+import { JobRole } from '../entity/job-role.entity.js';
+import { EmployeeJobRole } from '../entity/employee-job-role.entity.js';
 import { Repository } from 'typeorm';
-import { JobRoleRepository } from '../repository/job-role.repository';
-import { EmployeeJobRoleRepository } from '../repository/employee-job-role-repository';
+import { JobRoleRepository } from '../repository/job-role.repository.js';
+import { EmployeeJobRoleRepository } from '../repository/employee-job-role-repository.js';
 import { InjectRepository } from '@nestjs/typeorm';
-import { CreateEmployeeJobRoleDto } from '../dto/employee-job-role/create-employee-job-role.dto';
-import { EmployeeByRole } from '../repository/interface/employee-by-role.interface';
-import { RoleName } from '../entity/enum/role.enum';
+import { CreateEmployeeJobRoleDto } from '../dto/employee-job-role/create-employee-job-role.dto.js';
+import { EmployeeByRole } from '../repository/interface/employee-by-role.interface.js';
+import { RoleName } from '../entity/enum/role.enum.js';
 @Injectable()
 export class EmployeeJobRoleService {
   constructor(

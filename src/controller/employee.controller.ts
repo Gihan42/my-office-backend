@@ -15,16 +15,16 @@ import {
   ParseIntPipe,
   ParseEnumPipe,
 } from '@nestjs/common';
-import { EmployeeService } from '../service/employee.service';
-import { CreateEmployeeDto } from '../dto/employee/create-employee.dto';
-import { ResponseUtil } from '../util/response/response.util';
-import { AuthenticationRequestDTO } from '../dto/authentication-request/crete-authentication.dto';
-import { GoogleAuthDto } from '../dto/authentication-request/google-auth.dto';
-import { JwtAuthGuard } from '../auth-guards/jwt.guard';
-import { Roles } from '../auth-guards/roles.decorator';
-import { RolesGuard } from '../auth-guards/role.guard';
-import { RefreshTokenDto } from '../dto/refresh-token.dto';
-import { UpdateEmployeeDto } from '../dto/employee/update-employee.dto';
+import { EmployeeService } from '../service/employee.service.js';
+import { CreateEmployeeDto } from '../dto/employee/create-employee.dto.js';
+import { ResponseUtil } from '../util/response/response.util.js';
+import { AuthenticationRequestDTO } from '../dto/authentication-request/crete-authentication.dto.js';
+import { GoogleAuthDto } from '../dto/authentication-request/google-auth.dto.js';
+import { JwtAuthGuard } from '../auth-guards/jwt.guard.js';
+import { Roles } from '../auth-guards/roles.decorator.js';
+import { RolesGuard } from '../auth-guards/role.guard.js';
+import { RefreshTokenDto } from '../dto/refresh-token.dto.js';
+import { UpdateEmployeeDto } from '../dto/employee/update-employee.dto.js';
 
 @Controller('employee')
 export class EmployeeController {

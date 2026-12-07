@@ -6,8 +6,9 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import { Employee } from './employee.entity';
-import { JobRole } from './job-role.entity';
+import { Employee } from './employee.entity.js';
+import { JobRole } from './job-role.entity.js';
+import type { Relation } from 'typeorm';
 
 @Entity('employee_job_role')
 export class EmployeeJobRole {
@@ -34,9 +35,9 @@ export class EmployeeJobRole {
 
   @ManyToOne(() => Employee, (e) => e.jobRoles, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'employeeId' })
-  employee: Employee;
+  employee: Relation<Employee>;
 
   @ManyToOne(() => JobRole, (jr) => jr.employees, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'jobRoleId' })
-  jobRole: JobRole;
+  jobRole: Relation<JobRole>;
 }

@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { UserSystemRoleRepository } from '../repository/user-system-role.repository';
-import { UserSystemRole } from '../entity/user-system-role.entity';
-import { CreateUserSystemRoleDto } from '../dto/user-system-role/create-user-system-role.dto';
-import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception';
+import { UserSystemRoleRepository } from '../repository/user-system-role.repository.js';
+import { UserSystemRole } from '../entity/user-system-role.entity.js';
+import { CreateUserSystemRoleDto } from '../dto/user-system-role/create-user-system-role.dto.js';
+import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception.js';
 
 @Injectable()
 export class UserSystemRoleService {

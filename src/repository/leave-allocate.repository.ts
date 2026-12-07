@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { RoleLeaveAllocation } from '../entity/role-leave-allocation.entity';
-import { RoleLeaveAllocationView } from './interface/role-leave-allocation-view.interface';
+import { RoleLeaveAllocation } from '../entity/role-leave-allocation.entity.js';
+import { RoleLeaveAllocationView } from './interface/role-leave-allocation-view.interface.js';
 
 @Injectable()
 export class LeaveAllocateRepository {

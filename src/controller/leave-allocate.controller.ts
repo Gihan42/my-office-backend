@@ -12,13 +12,13 @@ import {
   Get,
   Query,
 } from '@nestjs/common';
-import { LeaveAllocateService } from '../service/leave-allocate.service';
-import { JwtAuthGuard } from '../auth-guards/jwt.guard';
-import { Roles } from '../auth-guards/roles.decorator';
-import { RolesGuard } from '../auth-guards/role.guard';
-import { CreateRoleLeaveAllocationDto } from '../dto/role-leave-allocation/create-role-leave-allocation.dto';
-import { ResponseUtil } from '../util/response/response.util';
-import { UpdateRoleLeaveAllocationDto } from '../dto/role-leave-allocation/update-role-leave-allocation.dto';
+import { LeaveAllocateService } from '../service/leave-allocate.service.js';
+import { JwtAuthGuard } from '../auth-guards/jwt.guard.js';
+import { Roles } from '../auth-guards/roles.decorator.js';
+import { RolesGuard } from '../auth-guards/role.guard.js';
+import { CreateRoleLeaveAllocationDto } from '../dto/role-leave-allocation/create-role-leave-allocation.dto.js';
+import { ResponseUtil } from '../util/response/response.util.js';
+import { UpdateRoleLeaveAllocationDto } from '../dto/role-leave-allocation/update-role-leave-allocation.dto.js';
 
 @Controller('leave-allocate')
 export class LeaveAllocateController {

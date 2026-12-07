@@ -1,7 +1,7 @@
 
 import { Injectable,Logger  } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
-import { LeaveRequestStatus } from '../entity/enum/leave-request-status';
+import { LeaveRequestStatus } from '../entity/enum/leave-request-status.js';
 @Injectable()
 export class MailService {
 

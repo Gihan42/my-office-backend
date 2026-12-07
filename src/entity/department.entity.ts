@@ -6,7 +6,8 @@ import {
   UpdateDateColumn,
   OneToMany,
 } from 'typeorm';
-import { Employee } from './employee.entity';
+import { Employee } from './employee.entity.js';
+import type { Relation } from 'typeorm';
 
 @Entity('department')
 export class Department {
@@ -29,5 +30,5 @@ export class Department {
   updatedAt: Date;
 
   @OneToMany(() => Employee, (e) => e.department)
-  employees: Employee[];
+  employees: Relation<Employee[]>;
 }

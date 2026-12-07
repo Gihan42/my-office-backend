@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { createHash } from 'crypto';
-import { UserCredentional } from '../entity/user-credentional.entity';
+import { UserCredentional } from '../entity/user-credentional.entity.js';
 
 @Injectable()
 export class UserCredentionalService {

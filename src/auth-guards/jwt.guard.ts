@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
   ForbiddenException,
 } from '@nestjs/common';
-import { JwtUtil } from '../util/jwt.util';
+import { JwtUtil } from '../util/jwt.util.js';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {

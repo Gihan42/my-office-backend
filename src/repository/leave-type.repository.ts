@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { LeaveType } from '../entity/leave-type.entity';
-import { CreateLeaveTypeDto } from '../dto/leave-type/create-leave-type.dto';
-import { RoleTypeView } from './interface/role-type-view.interface';
+import { LeaveType } from '../entity/leave-type.entity.js';
+import { CreateLeaveTypeDto } from '../dto/leave-type/create-leave-type.dto.js';
+import { RoleTypeView } from './interface/role-type-view.interface.js';
 @Injectable()
 export class LeaveTypeRepository {
   constructor(private readonly dataSource: DataSource) {}

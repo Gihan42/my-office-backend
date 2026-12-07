@@ -1,25 +1,25 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { EmployeeModule } from './module/employee.module';
-import { JobRoleModule } from './module/job-role.module';
-import { EmployeeJobRoleModule } from './module/employee-job-role.module';
-import { SystemRoleModule } from './module/system-role.module';
-import { UserSystemRoleModule } from './module/user-system-role.module';
-import { LeaveTypeModule } from './module/leave-type.module';
-import { RoleLeaveAllocationModule } from './module/role-leave-allocation.module';
-import { EmployeeLeaveBalanceModule } from './module/employee-leave-balance.module';
-import { LeaveRequestModule } from './module/leave-request.module';
-import { LeaveApprovalModule } from './module/leave-approval.module';
+import { EmployeeModule } from './module/employee.module.js';
+import { JobRoleModule } from './module/job-role.module.js';
+import { EmployeeJobRoleModule } from './module/employee-job-role.module.js';
+import { SystemRoleModule } from './module/system-role.module.js';
+import { UserSystemRoleModule } from './module/user-system-role.module.js';
+import { LeaveTypeModule } from './module/leave-type.module.js';
+import { RoleLeaveAllocationModule } from './module/role-leave-allocation.module.js';
+import { EmployeeLeaveBalanceModule } from './module/employee-leave-balance.module.js';
+import { LeaveRequestModule } from './module/leave-request.module.js';
+import { LeaveApprovalModule } from './module/leave-approval.module.js';
 import { AutomapperModule } from '@automapper/nestjs';
 import { classes } from '@automapper/classes';
 import { ScheduleModule } from '@nestjs/schedule';
-import { DepartmentModules } from './module/department.module';
-import { MailModule } from './module/mail.module';
-import { AuthModule } from './module/auth.module';
-import { UserCredentionalModule } from './module/user-credential.module';
+import { DepartmentModules } from './module/department.module.js';
+import { MailModule } from './module/mail.module.js';
+import { AuthModule } from './module/auth.module.js';
+import { UserCredentionalModule } from './module/user-credential.module.js';
 
 @Module({
   imports: [

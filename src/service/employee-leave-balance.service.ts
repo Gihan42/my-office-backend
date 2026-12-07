@@ -8,14 +8,14 @@ import {
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { EmployeeLeaveBalance } from '../entity/employee-leave-balance.entity';
-import { EmployeeLeaveBalanceRepository } from '../repository/employee-leave-balance.repository';
-import { EmployeeRepository } from '../repository/employee.repository';
-import { EmployeeJobRoleRepository } from '../repository/employee-job-role-repository';
-import { LeaveAllocateRepository } from '../repository/leave-allocate.repository';
-import { LeaveTypeRepository } from '../repository/leave-type.repository';
-import { EmployeeLeaveBalanceView } from '../repository/interface/employee-leave-balance-view.interface';
-import { CreateEmployeeLeaveBalanceDto } from '../dto/employee-leave-balance/create-employee-leave-balance.dto';
+import { EmployeeLeaveBalance } from '../entity/employee-leave-balance.entity.js';
+import { EmployeeLeaveBalanceRepository } from '../repository/employee-leave-balance.repository.js';
+import { EmployeeRepository } from '../repository/employee.repository.js';
+import { EmployeeJobRoleRepository } from '../repository/employee-job-role-repository.js';
+import { LeaveAllocateRepository } from '../repository/leave-allocate.repository.js';
+import { LeaveTypeRepository } from '../repository/leave-type.repository.js';
+import { EmployeeLeaveBalanceView } from '../repository/interface/employee-leave-balance-view.interface.js';
+import { CreateEmployeeLeaveBalanceDto } from '../dto/employee-leave-balance/create-employee-leave-balance.dto.js';
 @Injectable()
 export class EmployeeLeaveBalanceService implements OnApplicationBootstrap {
   private readonly logger = new Logger(EmployeeLeaveBalanceService.name);

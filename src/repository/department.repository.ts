@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { Department } from '../entity/department.entity';
+import { Department } from '../entity/department.entity.js';
 @Injectable()
 export class DepartmentRepository {
   constructor(private readonly dataSource: DataSource) {}

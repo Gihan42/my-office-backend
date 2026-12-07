@@ -1,9 +1,9 @@
 import { OnModuleInit,Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { SystemRole } from '../system-role.entity';
-import { JobRole } from '../job-role.entity';
-import { RoleName } from '../enum/role.enum';
+import { SystemRole } from '../system-role.entity.js';
+import { JobRole } from '../job-role.entity.js';
+import { RoleName } from '../enum/role.enum.js';
 @Injectable()
 export class RoleSeeder implements OnModuleInit{
   private readonly logger = new Logger(RoleSeeder.name);

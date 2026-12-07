@@ -1,18 +1,18 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { LeaveRequest } from '../entity/leave-request.entity';
+import { LeaveRequest } from '../entity/leave-request.entity.js';
 import { Repository } from 'typeorm';
-import { JobRoleRepository } from '../repository/job-role.repository';
-import { EmployeeRepository } from '../repository/employee.repository';
-import { LeaveTypeRepository } from '../repository/leave-type.repository';
-import { LeaveRequestRepository } from '../repository/leave-request.repository';
-import { CreateLeaveRequestDto } from '../dto/leave-request/create-leave-request.dto';
-import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception';
-import { LeaveRequestStatus } from '../entity/enum/leave-request-status';
-import { DepartmentLeaveSummary } from '../repository/interface/department-leave.interface';
-import { DepartmentLeaveGroup } from '../repository/interface/department-leave-group.interface';
-import { LeaveRequestDetails } from '../repository/interface/leave-request-details.interface';
-import { MailService } from './mail.service';
+import { JobRoleRepository } from '../repository/job-role.repository.js';
+import { EmployeeRepository } from '../repository/employee.repository.js';
+import { LeaveTypeRepository } from '../repository/leave-type.repository.js';
+import { LeaveRequestRepository } from '../repository/leave-request.repository.js';
+import { CreateLeaveRequestDto } from '../dto/leave-request/create-leave-request.dto.js';
+import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception.js';
+import { LeaveRequestStatus } from '../entity/enum/leave-request-status.js';
+import { DepartmentLeaveSummary } from '../repository/interface/department-leave.interface.js';
+import { DepartmentLeaveGroup } from '../repository/interface/department-leave-group.interface.js';
+import { LeaveRequestDetails } from '../repository/interface/leave-request-details.interface.js';
+import { MailService } from './mail.service.js';
 
 @Injectable()
 export class LeaveRequestService {

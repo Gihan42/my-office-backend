@@ -12,13 +12,13 @@ import {
   Get,
   Query,ParseIntPipe 
 } from '@nestjs/common';
-import { CreateDepartmentDto } from '../dto/department/create-department.dto';
-import { JwtAuthGuard } from '../auth-guards/jwt.guard';
-import { Roles } from '../auth-guards/roles.decorator';
-import { RolesGuard } from '../auth-guards/role.guard';
-import { ResponseUtil } from '../util/response/response.util';
-import { DepartmentService } from '../service/department.service';
-import { UpdateDepartmentDto } from '../dto/department/update-department.dto';
+import { CreateDepartmentDto } from '../dto/department/create-department.dto.js';
+import { JwtAuthGuard } from '../auth-guards/jwt.guard.js';
+import { Roles } from '../auth-guards/roles.decorator.js';
+import { RolesGuard } from '../auth-guards/role.guard.js';
+import { ResponseUtil } from '../util/response/response.util.js';
+import { DepartmentService } from '../service/department.service.js';
+import { UpdateDepartmentDto } from '../dto/department/update-department.dto.js';
 
 @Controller('department')
 export class DepartmentController {

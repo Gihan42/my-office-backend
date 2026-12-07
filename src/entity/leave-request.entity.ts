@@ -6,10 +6,11 @@ import {
   OneToMany,
   JoinColumn,
 } from 'typeorm';
-import { Employee } from './employee.entity';
-import { LeaveType } from './leave-type.entity';
-import { JobRole } from './job-role.entity';
-import { LeaveApproval } from './leave-approval.entity';
+import { Employee } from './employee.entity.js';
+import { LeaveType } from './leave-type.entity.js';
+import { JobRole } from './job-role.entity.js';
+import { LeaveApproval } from './leave-approval.entity.js';
+import type { Relation } from 'typeorm';
 
 @Entity('leave_request')
 export class LeaveRequest {
@@ -57,16 +58,16 @@ export class LeaveRequest {
 
   @ManyToOne(() => Employee, (e) => e.leaveRequests, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'employeeId' })
-  employee: Employee;
+  employee: Relation<Employee>;
 
   @ManyToOne(() => LeaveType, (lt) => lt.leaveRequests, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'leaveTypeId' })
-  leaveType: LeaveType;
+  leaveType: Relation<LeaveType>;
 
   @ManyToOne(() => JobRole, (jr) => jr.leaveRequests, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'jobRoleId' })
-  jobRole: JobRole;
+  jobRole: Relation<JobRole>;
 
   @OneToMany(() => LeaveApproval, (la) => la.leaveRequest)
-  approvals: LeaveApproval[];
+  approvals: Relation<LeaveApproval[]>;
 }

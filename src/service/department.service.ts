@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { Department } from '../entity/department.entity';
-import { DepartmentRepository } from '../repository/department.repository';
-import { CreateDepartmentDto } from '../dto/department/create-department.dto';
-import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception';
+import { Department } from '../entity/department.entity.js';
+import { DepartmentRepository } from '../repository/department.repository.js';
+import { CreateDepartmentDto } from '../dto/department/create-department.dto.js';
+import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception.js';
 import { InjectRepository } from '@nestjs/typeorm';
-import { UpdateDepartmentDto } from '../dto/department/update-department.dto';
+import { UpdateDepartmentDto } from '../dto/department/update-department.dto.js';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 @Injectable()

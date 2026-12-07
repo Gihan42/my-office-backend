@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { Employee } from '../entity/employee.entity';
-import { EmployeeRoleRow } from '../repository/interface/employee-role-row.interface';
+import { Employee } from '../entity/employee.entity.js';
+import { EmployeeRoleRow } from '../repository/interface/employee-role-row.interface.js';
 
 @Injectable()
 export class EmployeeRepository {

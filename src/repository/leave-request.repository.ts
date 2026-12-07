@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { LeaveRequest } from '../entity/leave-request.entity';
-import { DepartmentLeaveSummary } from '../repository/interface/department-leave.interface';
-import { LeaveRequestDetails } from './interface/leave-request-details.interface';
+import { LeaveRequest } from '../entity/leave-request.entity.js';
+import { DepartmentLeaveSummary } from '../repository/interface/department-leave.interface.js';
+import { LeaveRequestDetails } from './interface/leave-request-details.interface.js';
 
 @Injectable()
 export class LeaveRequestRepository {

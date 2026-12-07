@@ -13,12 +13,12 @@ import {
   Query,
   Patch,
 } from '@nestjs/common';
-import { LeaveRequestService } from '../service/leave-request.service';
-import { ResponseUtil } from '../util/response/response.util';
-import { CreateLeaveRequestDto } from '../dto/leave-request/create-leave-request.dto';
-import { JwtAuthGuard } from '../auth-guards/jwt.guard';
-import { Roles } from '../auth-guards/roles.decorator';
-import { RolesGuard } from '../auth-guards/role.guard';
+import { LeaveRequestService } from '../service/leave-request.service.js';
+import { ResponseUtil } from '../util/response/response.util.js';
+import { CreateLeaveRequestDto } from '../dto/leave-request/create-leave-request.dto.js';
+import { JwtAuthGuard } from '../auth-guards/jwt.guard.js';
+import { Roles } from '../auth-guards/roles.decorator.js';
+import { RolesGuard } from '../auth-guards/role.guard.js';
 
 @Controller('leave-request')
 export class LeaveRequestController {

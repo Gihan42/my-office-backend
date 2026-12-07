@@ -6,9 +6,10 @@ import {
   UpdateDateColumn,
   OneToMany,
 } from 'typeorm';
-import { RoleLeaveAllocation } from './role-leave-allocation.entity';
-import { EmployeeLeaveBalance } from './employee-leave-balance.entity';
-import { LeaveRequest } from './leave-request.entity';
+import { RoleLeaveAllocation } from './role-leave-allocation.entity.js';
+import { EmployeeLeaveBalance } from './employee-leave-balance.entity.js';
+import { LeaveRequest } from './leave-request.entity.js';
+import type { Relation } from 'typeorm';
 
 @Entity('leave_type')
 export class LeaveType {
@@ -34,11 +35,11 @@ export class LeaveType {
   updatedAt: Date;
 
   @OneToMany(() => RoleLeaveAllocation, (rla) => rla.leaveType)
-  roleAllocations: RoleLeaveAllocation[];
+  roleAllocations: Relation<RoleLeaveAllocation[]>;
 
   @OneToMany(() => EmployeeLeaveBalance, (elb) => elb.leaveType)
-  employeeBalances: EmployeeLeaveBalance[];
+  employeeBalances: Relation<EmployeeLeaveBalance[]>;
 
   @OneToMany(() => LeaveRequest, (lr) => lr.leaveType)
-  leaveRequests: LeaveRequest[];
+  leaveRequests: Relation<LeaveRequest[]>;
 }
