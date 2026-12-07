@@ -14,13 +14,15 @@ async function createNestApp(): Promise<INestApplication> {
 
   if (!initPromise) {
     initPromise = (async () => {
-      try {
-        await ensureDatabaseExists();
-      } catch (error) {
-        console.warn(
-          'ensureDatabaseExists skipped:',
-          error instanceof Error ? error.message : error,
-        );
+      if (!process.env.VERCEL) {
+        try {
+          await ensureDatabaseExists();
+        } catch (error) {
+          console.warn(
+            'ensureDatabaseExists skipped:',
+            error instanceof Error ? error.message : error,
+          );
+        }
       }
 
       const app = await NestFactory.create(AppModule);
@@ -44,9 +46,22 @@ async function createNestApp(): Promise<INestApplication> {
 }
 
 export default async function handler(req: any, res: any) {
-  const app = await createNestApp();
-  const expressInstance = app.getHttpAdapter().getInstance();
-  return expressInstance(req, res);
+  try {
+    const app = await createNestApp();
+    const expressInstance = app.getHttpAdapter().getInstance();
+    return expressInstance(req, res);
+  } catch (error) {
+    console.error('Serverless handler error:', error);
+    res.statusCode = 500;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(
+      JSON.stringify({
+        status: 500,
+        message: 'Server initialization failed',
+        error: error instanceof Error ? error.message : String(error),
+      }),
+    );
+  }
 }
 
 async function bootstrap() {
