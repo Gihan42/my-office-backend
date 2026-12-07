@@ -1,8 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module.js';
-import { ensureDatabaseExists } from './database/ensure-database.js';
-import { GlobalExceptionFilter } from './util/exceptions/global-exception.filter.js';
+import { AppModule } from './app.module';
+import { ensureDatabaseExists } from './database/ensure-database';
+import { GlobalExceptionFilter } from './util/exceptions/global-exception.filter';
 
 let cachedApp: INestApplication | null = null;
 let initPromise: Promise<INestApplication> | null = null;
