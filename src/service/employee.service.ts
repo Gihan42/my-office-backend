@@ -430,7 +430,7 @@ export class EmployeeService {
       await this.userSystemRoleService.createNewUserSystemRole({
         employeeId: savedEmployee.id,
         systemRoleId: role.id,
-        assignedAt: new Date().toISOString(),
+        assignedAt: employeeDto.joinDate,
         status: true,
       });
 
@@ -441,7 +441,7 @@ export class EmployeeService {
     await this.employeeJobRoleService.createEmployeeJobRole({
       employeeId: savedEmployee.id,
       jobRoleId: role.id,
-      startDate: new Date().toISOString(),
+      startDate: employeeDto.joinDate,
     });
 
     //create leave balance related employee id
@@ -562,7 +562,7 @@ export class EmployeeService {
       await this.userSystemRoleService.updateUserSystemRole({
         employeeId: existing.id,
         systemRoleId,
-        assignedAt: new Date().toISOString(),
+        assignedAt: dto.joinDate?.toString()|| existing.joinDate.toISOString(),
         status: true,
       });
 
