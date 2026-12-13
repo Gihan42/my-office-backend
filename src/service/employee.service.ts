@@ -79,7 +79,7 @@ export class EmployeeService {
       employeeDto.password = employeeDto.email.split('@')[0];
     }
     if (!employeeDto.employeeId) {
-      employeeDto.employeeId = await this.generateEmployeeId();
+      employeeDto.employeeId = await this.employeeRepository.generateEmployeeId();
     }
 
     if (await this.findEmployeeByEmail(employeeDto.email)) {
@@ -131,13 +131,6 @@ export class EmployeeService {
     return this.issueTokens(savedEmployee, role.roleName);
   }
 
-  async generateEmployeeId(): Promise<string> {
-    const countEmp = await this.employeeRepo.count();
-
-    const empId = `EMP${(countEmp + 1).toString().padStart(4, '0')}`;
-
-    return empId;
-  }
 
   async loginUser(dto: AuthenticationRequestDTO): Promise<LoginResponse> {
     if (!dto.email) {
@@ -398,9 +391,10 @@ export class EmployeeService {
     if (!employeeDto.password) {
       employeeDto.password = employeeDto.email.split('@')[0];
     }
-    if (!employeeDto.employeeId) {
-      employeeDto.employeeId = await this.generateEmployeeId();
+    if (!employeeDto.employeeId||employeeDto.employeeId=="") {
+      employeeDto.employeeId = await this.employeeRepository.generateEmployeeId();
     }
+
 
     if (await this.findEmployeeByEmail(employeeDto.email)) {
       throw new CustomAlreadyExistException(

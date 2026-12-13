@@ -29,14 +29,14 @@ export class EmployeeRepository {
     );
   }
 
-  async generateEmployeeId(): Promise<string> {
-    const empId = await this.dataSource
-      .query(`SELECT 'EMP' || LPAD((COALESCE(MAX(CAST(SUBSTRING("employeeId" FROM 4) AS BIGINT)), 0) + 1)::text, 3, '0') AS next_id
-FROM employee
-WHERE "employeeId" ~ '^EMP[0-9]+$'`);
+  //   async generateEmployeeId(): Promise<string> {
+  //     const empId = await this.dataSource
+  //       .query(`SELECT 'EMP' || LPAD((COALESCE(MAX(CAST(SUBSTRING("employeeId" FROM 4) AS BIGINT)), 0) + 1)::text, 3, '0') AS next_id
+  // FROM employee
+  // WHERE "employeeId" ~ '^EMP[0-9]+$'`);
 
-    return empId;
-  }
+  //     return empId;
+  //   }
 
   async getAllActiveWithRoles(): Promise<EmployeeRoleRow[]> {
     return await this.dataSource.query(`
@@ -72,4 +72,15 @@ WHERE e."status" = true
 ORDER BY e."id" DESC, usr."assignedAt" DESC NULLS LAST, ejr."startDate" DESC NULLS LAST
     `);
   }
+
+async generateEmployeeId(): Promise<string> {
+  const result = await this.dataSource.query(`
+    SELECT COALESCE(MAX(CAST(SUBSTRING("employeeId" FROM 4) AS INTEGER)), 0) AS max
+    FROM employee
+    WHERE "employeeId" ~ '^EMP[0-9]{1,9}$'
+  `);
+
+  const nextNumber = Number(result[0].max) + 1;
+  return `EMP${nextNumber.toString().padStart(4, '0')}`;
+}
 }
