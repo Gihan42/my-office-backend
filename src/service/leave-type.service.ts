@@ -12,7 +12,7 @@ import { CreateLeaveTypeDto } from '../dto/leave-type/create-leave-type.dto.js';
 import { CustomAlreadyExistException } from '../util/exceptions/custom-exceptions/custom-already-exist.exception.js';
 import { UpdateLeaveTypeDto } from '../dto/leave-type/update-leave-type.dto.js';
 import { plainToInstance } from 'class-transformer';
-import {RoleTypeView} from '../repository/interface/role-type-view.interface.js';
+import { RoleTypeView } from '../repository/interface/role-type-view.interface.js';
 
 @Injectable()
 export class LeaveTypeService {
@@ -70,15 +70,20 @@ export class LeaveTypeService {
           409,
         );
       }
+      if (dto.requiresApproval !== undefined) {
+        leaveType.requiresApproval = dto.requiresApproval;
+      }
+      if (dto.status !== undefined) {
+        leaveType.status = dto.status;
+      }
 
       leaveType.leaveTypeName = dto.leaveTypeName;
     }
 
     if (dto.description !== undefined) {
       leaveType.description = dto.description;
-      
     }
-    leaveType.updatedAt =  new Date();
+    leaveType.updatedAt = new Date();
     await this.leaveTypeRepo.save(leaveType);
 
     return 'ok';
@@ -128,7 +133,7 @@ export class LeaveTypeService {
     });
   }
 
-  async getLeaveTypeIdAndName(): Promise<RoleTypeView[]>{
-    return await this. leaveTypeRepository.getRoleTypeNameAndId()
+  async getLeaveTypeIdAndName(): Promise<RoleTypeView[]> {
+    return await this.leaveTypeRepository.getRoleTypeNameAndId();
   }
 }

@@ -21,10 +21,10 @@ export class CreateLeaveTypeDto {
   @IsBoolean()
   @IsOptional()
   @Expose()
-  requiresApproval?: boolean;
+  requiresApproval: boolean;
 
   @IsBoolean()
   @IsOptional()
   @Expose()
-  status?: boolean;
+  status: boolean;
 }
