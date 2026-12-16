@@ -79,7 +79,8 @@ export class EmployeeService {
       employeeDto.password = employeeDto.email.split('@')[0];
     }
     if (!employeeDto.employeeId) {
-      employeeDto.employeeId = await this.employeeRepository.generateEmployeeId();
+      employeeDto.employeeId =
+        await this.employeeRepository.generateEmployeeId();
     }
 
     if (await this.findEmployeeByEmail(employeeDto.email)) {
@@ -130,7 +131,6 @@ export class EmployeeService {
 
     return this.issueTokens(savedEmployee, role.roleName);
   }
-
 
   async loginUser(dto: AuthenticationRequestDTO): Promise<LoginResponse> {
     if (!dto.email) {
@@ -391,10 +391,10 @@ export class EmployeeService {
     if (!employeeDto.password) {
       employeeDto.password = employeeDto.email.split('@')[0];
     }
-    if (!employeeDto.employeeId||employeeDto.employeeId=="") {
-      employeeDto.employeeId = await this.employeeRepository.generateEmployeeId();
+    if (!employeeDto.employeeId || employeeDto.employeeId == '') {
+      employeeDto.employeeId =
+        await this.employeeRepository.generateEmployeeId();
     }
-
 
     if (await this.findEmployeeByEmail(employeeDto.email)) {
       throw new CustomAlreadyExistException(
@@ -543,20 +543,22 @@ export class EmployeeService {
       updateData.googleAccount = dto.googleAccount;
     if (validDepartmentId !== undefined)
       updateData.departmentId = validDepartmentId;
-
+    dto.password = existing.password
+    updateData.password = existing.password;
     if (Object.keys(updateData).length > 0) {
       await this.employeeRepo.update({ id: existing.id }, updateData);
     }
 
     const systemRoleId =
-      (await this.userSystemRoleService.findSystemRoleIdByName(role.roleName)) ??
-      Number(role.id);
+      (await this.userSystemRoleService.findSystemRoleIdByName(
+        role.roleName,
+      )) ?? Number(role.id);
 
     const userSystemRole =
       await this.userSystemRoleService.updateUserSystemRole({
         employeeId: existing.id,
         systemRoleId,
-        assignedAt: dto.joinDate?.toString()|| existing.joinDate.toISOString(),
+        assignedAt: dto.joinDate?.toString() || existing.joinDate.toISOString(),
         status: true,
       });
 
