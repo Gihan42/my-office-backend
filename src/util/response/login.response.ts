@@ -8,4 +8,6 @@ export class LoginResponse {
   email?: string;
   @Expose({ name: 'role' })
   role?: string;
+  @Expose({ name: 'firebaseToken' })
+  firebaseToken?: string;
 }

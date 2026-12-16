@@ -1,4 +1,9 @@
-import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 
@@ -45,5 +50,14 @@ export class FirebaseAdminService {
       throw new UnauthorizedException('Firebase Admin is not configured');
     }
     return getAuth().verifyIdToken(idToken);
+  }
+
+  createCustomToken(uid: string): Promise<string> {
+    if (!this.initialized && getApps().length === 0) {
+      throw new InternalServerErrorException(
+        'Firebase Admin is not configured; cannot issue Firebase custom token',
+      );
+    }
+    return getAuth().createCustomToken(uid);
   }
 }

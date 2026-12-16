@@ -158,7 +158,11 @@ export class EmployeeService {
     const role = await this.employeeJobRoleService.findJobRoleByEmployeeId(
       savedEmployee.id,
     );
-    return this.issueTokens(savedEmployee, role.roleName);
+    const response = await this.issueTokens(savedEmployee, role.roleName);
+    response.firebaseToken = await this.firebaseAdmin.createCustomToken(
+      String(savedEmployee.id),
+    );
+    return response;
   }
 
   async refreshTokens(refreshToken: string): Promise<LoginResponse> {
